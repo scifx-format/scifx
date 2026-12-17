@@ -30,8 +30,8 @@ fact says how it is known:
 }
 ```
 
-A `seal` fingerprints the whole record: take the seal out, hash what is left.
-`scifx seal <file>` writes one.
+A `seal` fingerprints the whole record: take the seal out, hash what is left. (So the
+seal's own time, `at`, is not covered.) `scifx seal <file>` writes one.
 
 ## Check a record
 
@@ -47,8 +47,17 @@ schema, plus the rules a schema cannot express. `scifx show <file>` counts how t
 facts in a record are known. If the `scifx` command is not on your PATH,
 `python -m scifx` does the same.
 
-`check` tells you whether a record is well formed. It cannot tell you whether it is
-true.
+```
+scifx verify examples/07-a-door.scifx
+```
+
+`scifx verify <file>` opens every file the record points at by path (its projections,
+and the files its references name with `at`), hashes each one, and says `ok`,
+`CHANGED` or `missing`. It checks the record's seal first, reads nothing outside the
+record's folder, and exits with 1 if any file does not match.
+
+`check` tells you whether a record is well formed. `verify` tells you whether its files
+are still the ones it describes. Neither can tell you whether it is true.
 
 ## Your own ids
 
@@ -72,7 +81,9 @@ Said plainly, so nobody builds on an assumption:
   whatever honours a grant must enforce it (Xenia, for example, enforces its own shares). Whether
   `permissions` stays in the format is an open decision ([GUARANTEES](docs/GUARANTEES.md), G4).
 - **The seal is a hash, not yet a signature.** Signing it is planned for 0.2.
-- **No reference resolver, no canonical numbers, no second implementation yet.**
+- **No reference resolver, and no second implementation yet.** Canonical form is not
+  yet the same in every language; until it is, use integers, no NaN, and ASCII member
+  names ([SPEC section 11](docs/SPEC.md#11-not-in-01)).
 
 The full list is [SPEC section 11](docs/SPEC.md#11-not-in-01). Questions, objections and
 better ideas are welcome in [Discussions](https://github.com/scifx-format/scifx/discussions).
@@ -95,8 +106,8 @@ format is not tied to any one use or company.
 ## Status
 
 Early: format 0.1, checker 0.1. The schemas may still change, and when they do the
-format version changes with them. `check` and `show` work; there is no reference
-resolver yet.
+format version changes with them. `check`, `show` and `verify` work; there is no
+reference resolver yet.
 
 ## Name and conformance
 

@@ -7,6 +7,7 @@ Deliberately small.
     scifx check chair.scifx        one file
     scifx check --strict .         warnings count as failures
     scifx show chair.scifx         what is in it, and how it is known
+    scifx verify chair.scifx       open every file it points at, and compare fingerprints
     scifx seal chair.scifx         write its seal, keeping every other member as it is
     scifx key new <folder>         a new authority: first key, recovery key, key events
     scifx key show <folder>        check a key folder and print its authority
@@ -17,6 +18,9 @@ Deliberately small.
 named `defs/`, if you keep your type definitions in one. That is optional.
 
 Exit codes: 0 clean, 1 problems found, 2 nothing to check.
+
+Output is ASCII-safe: on a console that is not UTF-8, the ` · ` separator
+becomes `, ` and any other character it cannot show is replaced, never fatal.
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ from . import __version__
 from .validate import Finding, validate_path
 
 RECORD_SUFFIXES = (".scifx",)
+DOT = " · "      # becomes ", " on a console that cannot show it (see main)
 
 
 def _looks_checkable(path: str) -> bool:
@@ -85,8 +90,8 @@ def cmd_check(args: argparse.Namespace) -> int:
             print("        %s" % f)
 
     print()
-    print("%d file(s) · %d clean · %d error(s) · %d warning(s)"
-          % (len(files), n_clean, n_err, n_warn))
+    print(DOT.join(("%d file(s)" % len(files), "%d clean" % n_clean,
+                    "%d error(s)" % n_err, "%d warning(s)" % n_warn)))
 
     if n_err:
         return 1
@@ -99,18 +104,82 @@ def cmd_seal(args: argparse.Namespace) -> int:
     from .hashes import seal
     try:
         with open(args.path, "r", encoding="utf-8") as fh:
-            rec = json.load(fh)
+            rec = json.load(fh, parse_constant=_reject_nan)
     except (OSError, ValueError) as e:
         print("cannot read %s: %s" % (args.path, e))
         return 2
     if not isinstance(rec, dict):
         print("%s is not a record" % args.path)
         return 1
-    out = seal(rec)
+    try:
+        out = seal(rec)
+    except ValueError as e:
+        print("cannot seal %s: %s" % (args.path, e))
+        return 1
     with open(args.path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
     print(out["seal"]["hash"])
+    return 0
+
+
+def _reject_nan(name):
+    raise ValueError("%s is not JSON" % name)
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    from .hashes import check_seal
+    from . import verify as v
+    try:
+        with open(args.path, "r", encoding="utf-8") as fh:
+            rec = json.load(fh, parse_constant=_reject_nan)
+    except (OSError, ValueError) as e:
+        print("cannot read %s: %s" % (args.path, e))
+        return 2
+    if not isinstance(rec, dict):
+        print("%s is not a record" % args.path)
+        return 1
+
+    results = v.verify(rec, os.path.dirname(os.path.abspath(args.path)))
+
+    # The fingerprints are only worth what the record is: check its seal first.
+    failed = False
+    state, says = check_seal(rec) if "seal" in rec else ("none", "")
+    if state == "ok":
+        print("seal     ok       the record matches its seal")
+    elif state == "none":
+        print("seal     none     the record has no seal, so it is not itself checked")
+    elif state == "unchecked":
+        print("seal     unchecked  %s" % says)
+    else:
+        print("SEAL     BROKEN   %s" % says)
+        failed = True
+
+    if not results:
+        print()
+        print("this record points at no file by path")
+        return 1 if failed else 2
+
+    for r in results:
+        print("%-8s %s" % (r.state, r.path))
+        if r.state == v.CHANGED:
+            print("           recorded  %s" % r.recorded)
+            print("           on disk   %s" % r.found)
+        elif r.why:
+            print("           %s" % r.why)
+
+    n = {}
+    for r in results:
+        n[r.state] = n.get(r.state, 0) + 1
+    parts = ["%d file(s)" % (len(results) - n.get(v.PENDING, 0)), "%d ok" % n.get(v.OK, 0),
+             "%d changed" % n.get(v.CHANGED, 0), "%d missing" % n.get(v.MISSING, 0)]
+    for extra in (v.PENDING, v.UNCHECKED, v.REFUSED, v.UNREADABLE):
+        if n.get(extra):
+            parts.append("%d %s" % (n[extra], extra))
+    print()
+    print(DOT.join(parts))
+    if failed or any(r.state in v.FAILURES for r in results):
+        return 1
     return 0
 
 
@@ -126,8 +195,8 @@ def cmd_show(args: argparse.Namespace) -> int:
     ident = rec.get("id") or "(no identifier)"
     print("%s" % name)
     print("%s" % ident)
-    print("scifx %s · %s" % (rec.get("scifx", "?"),
-                             rec.get("profile", "no profile")))
+    print("scifx %s%s%s" % (rec.get("scifx", "?"), DOT,
+                            rec.get("profile", "no profile")))
     print()
 
     # count how each fact is known -- the thing this format is actually for
@@ -371,6 +440,10 @@ def main(argv=None) -> int:
                    help="only print files with something to say")
     c.set_defaults(fn=cmd_check)
 
+    vf = sub.add_parser("verify", help="open every file a record points at, and compare it with its fingerprint")
+    vf.add_argument("path")
+    vf.set_defaults(fn=cmd_verify)
+
     s = sub.add_parser("show", help="what is in a record, and how it is known")
     s.add_argument("path")
     s.set_defaults(fn=cmd_show)
@@ -402,7 +475,38 @@ def main(argv=None) -> int:
     if not getattr(args, "fn", None):
         ap.print_help()
         return 2
-    return args.fn(args)
+    global DOT
+    saved = DOT
+    if not _safe_output():
+        DOT = ", "
+    try:
+        return args.fn(args)
+    finally:
+        DOT = saved
+
+
+def _safe_output() -> bool:
+    """Make stdout and stderr unable to fail on a character the console cannot show.
+    True if stdout is UTF-8, so the middle dot can be printed as it is."""
+    import codecs
+    utf8 = True
+    for stream in (sys.stdout, sys.stderr):
+        enc = getattr(stream, "encoding", None)
+        if not enc:                       # a StringIO in tests: anything goes
+            continue
+        try:
+            is_utf8 = codecs.lookup(enc).name == "utf-8"
+        except LookupError:
+            is_utf8 = False
+        if not is_utf8:
+            if hasattr(stream, "reconfigure"):
+                try:
+                    stream.reconfigure(errors="replace")
+                except (ValueError, OSError):
+                    pass
+            if stream is sys.stdout:
+                utf8 = False
+    return utf8
 
 
 if __name__ == "__main__":

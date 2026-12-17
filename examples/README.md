@@ -4,8 +4,9 @@ Seven records you can read, run and break. Everything here is a fictional
 specimen: no real address, no real person, no real serial number.
 
 ```
-scifx check examples/          # six pass, one fails on purpose
-scifx show  examples/02-a-thing.scifx
+scifx check  examples/                    # six pass, one fails on purpose
+scifx show   examples/02-a-thing.scifx
+scifx verify examples/07-a-door.scifx     # opens its files: four ok, one CHANGED
 ```
 
 ## The files, in the order to read them
@@ -31,8 +32,9 @@ serial number is `witnessed` off the label; the colour is the seller's word,
 so it is `declared`. The data sheet is real: `phone-sheet.txt` sits next to the
 record, and the `hash` in the record is its sha256. Check it yourself with
 `sha256sum examples/phone-sheet.txt` (or `Get-FileHash` on Windows), then change
-one character in the file and watch the two stop matching. (`scifx check` checks a
-fingerprint's form; comparing it with the file is this one command.)
+one character in the file and watch the two stop matching. `scifx check` checks a
+fingerprint's form; `scifx verify examples/04-its-files.scifx` opens the file and
+compares the two for you (the label is pending, so there is no file to open).
 
 **`05-broken-on-purpose.scifx`**: four mistakes, so you can watch each get
 caught and fix them one at a time:
@@ -66,7 +68,8 @@ relation (a crash, say), so the fall is only told in the `why` of the wheel
 that replaced the bent one.
 
 The record goes with the bicycle when it is sold. Check the two files with
-`sha256sum` (or `Get-FileHash`) as for 04, and the ledger's links with:
+`scifx verify examples/06-a-bicycle.scifx`, or by hand with `sha256sum` (or
+`Get-FileHash`) as for 04, and the ledger's links with:
 
 ```
 python -c "import scifx; print(scifx.ledger.verify('examples/bike-history.ndjson'))"
@@ -88,9 +91,10 @@ record of the thing across all its files: which files exist, which are current,
 and how each was made.
 
 One of the four files is stale. `door-old.usda` is an older USD file. After it was
-recorded, somebody changed its height by hand, and nobody updated the record. Hash
-the four files with `sha256sum examples/door/*` (or `Get-FileHash`) and compare
-them with the record: three match, `door-old.usda` does not. 0.1 has no way for a
+recorded, somebody changed its height by hand, and nobody updated the record.
+`scifx verify examples/07-a-door.scifx` opens all five files the record points at:
+the script and three files are `ok`, `door-old.usda` is `CHANGED`. To check it by
+hand, hash them with `sha256sum examples/door/*` (or `Get-FileHash`) and compare. 0.1 has no way for a
 record to mark a file stale, and a projection cannot say how it was made; here the
 record says it once, in `shape`. The fingerprint is how you find out.
 

@@ -140,6 +140,175 @@ class Examples(unittest.TestCase):
             shutil.rmtree(empty)
 
 
+class Verify(unittest.TestCase):
+    """`scifx verify`: open every file a record points at and compare fingerprints."""
+
+    def states(self, name):
+        from scifx import verify
+        with open(ex(name), encoding="utf-8") as fh:
+            rec = json.load(fh)
+        return [(r.state, r.path) for r in verify.verify(rec, EXAMPLES)]
+
+    def run_cli(self, *argv):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["verify"] + list(argv))
+        return code, out.getvalue()
+
+    def test_door_three_ok_one_changed(self):
+        self.assertEqual(self.states("07-a-door.scifx"), [
+            ("ok", "door/make_door.py"),
+            ("ok", "door/door.gltf"),
+            ("ok", "door/door.usda"),
+            ("ok", "door/door.ifc"),
+            ("CHANGED", "door/door-old.usda"),
+        ])
+        code, out = self.run_cli(ex("07-a-door.scifx"))
+        self.assertEqual(code, 1)
+        self.assertIn("seal     ok", out)
+        self.assertIn("CHANGED  door/door-old.usda", out)
+        self.assertIn("on disk   sha256:", out)
+        self.assertTrue(out.rstrip().endswith("5 file(s) \u00b7 4 ok \u00b7 1 changed \u00b7 0 missing"))
+
+    def test_phone_and_bicycle_all_ok(self):
+        self.assertEqual(self.states("04-its-files.scifx"),
+                         [("ok", "phone-sheet.txt"), ("pending", "phone-label.png")])
+        self.assertEqual(self.states("06-a-bicycle.scifx"),
+                         [("ok", "bike-service-receipt.txt"), ("ok", "bike-history.ndjson")])
+        for n in ("04-its-files.scifx", "06-a-bicycle.scifx"):
+            with self.subTest(n):
+                self.assertEqual(self.run_cli(ex(n))[0], 0)
+
+    def test_nothing_to_verify(self):
+        self.assertEqual(self.run_cli(ex("01-smallest.scifx"))[0], 2)
+
+    def in_folder(self, rec, files=None):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        for name, data in (files or {}).items():
+            path = os.path.join(d, *name.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(data)
+        p = os.path.join(d, "r.scifx")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh)
+        return p
+
+    def test_changed_missing_and_canonical(self):
+        from scifx.hashes import fingerprint, fingerprint_bytes
+        doc = {"b": 1, "a": [True, None, "\u00e9"]}
+        rec = record(description={
+            "manual": {"ref": "scifx:/m1", "at": "docs/manual.txt",
+                       "hash": fingerprint_bytes(b"one"), "hash_of": "bytes", "kind": "declared"},
+            "gone": {"ref": "scifx:/m2", "at": "gone.txt",
+                     "hash": fingerprint_bytes(b"x"), "hash_of": "bytes", "kind": "declared"},
+            "doc": {"ref": "scifx:/m3", "at": "doc.json",
+                    "hash": fingerprint(doc), "hash_of": "canonical", "kind": "declared"},
+            "projections": {"sheet": {"path": "sheet.txt", "status": "built",
+                                      "hash": "blake3:" + "c" * 64}},
+        })
+        p = self.in_folder(rec, {"docs/manual.txt": b"two", "sheet.txt": b"s",
+                                 "doc.json": json.dumps(doc, indent=4).encode("utf-8")})
+        code, out = self.run_cli(p)
+        self.assertEqual(code, 1)
+        lines = out.splitlines()
+        self.assertIn("CHANGED  docs/manual.txt", lines)
+        self.assertIn("missing  gone.txt", lines)
+        self.assertIn("ok       doc.json", lines)           # canonical: spacing does not matter
+        self.assertIn("unchecked sheet.txt", lines)
+
+    def test_paths_may_not_leave_the_folder(self):
+        from scifx import verify
+        for bad in ("../outside.txt", "a/../../outside.txt", "/etc/passwd", "C:/x.txt",
+                    "C:x.txt", "\\\\server\\share\\x", "a\\..\\..\\x"):
+            with self.subTest(bad):
+                self.assertTrue(verify.escapes(bad))
+                rec = record(description={"f": {"ref": "scifx:/f", "at": bad,
+                                                "hash": "sha256:" + "a" * 64,
+                                                "hash_of": "bytes", "kind": "declared"}})
+                code, out = self.run_cli(self.in_folder(rec))
+                self.assertEqual(code, 1)
+                self.assertIn("refused  " + bad, out)
+        for good in ("x.txt", "door/door.usda", "./x.txt", "a/./b"):
+            with self.subTest(good):
+                self.assertEqual(verify.escapes(good), "")
+
+    def test_a_broken_seal_fails(self):
+        with open(ex("07-a-door.scifx"), encoding="utf-8") as fh:
+            door = json.load(fh)
+        door["name"] = "Another door"
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        shutil.copytree(ex("door"), os.path.join(d, "door"))
+        p = os.path.join(d, "07.scifx")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(door, fh)
+        code, out = self.run_cli(p)
+        self.assertEqual(code, 1)
+        self.assertIn("SEAL     BROKEN", out)
+
+
+class NotJsonNumbers(unittest.TestCase):
+    """NaN and Infinity are not JSON and have no canonical form (SPEC section 11)."""
+
+    def test_canonical_and_seal_refuse_them(self):
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(bad):
+                with self.assertRaises(ValueError):
+                    ledger.canonical({"v": bad})
+                with self.assertRaises(ValueError):
+                    scifx.seal(record(description={"w": {"value": bad, "kind": "measured"}}), at=AT)
+
+    def test_check_and_seal_commands_refuse_them(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        p = os.path.join(d, "r.scifx")
+        text = '{"scifx": "0.1", "description": {"w": {"value": NaN, "kind": "measured"}}}'
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        f = scifx.validate_path(p)
+        self.assertEqual([(x.level, x.where) for x in f], [("error", "(file)")])
+        self.assertIn("NaN is not JSON", f[0].message)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["seal", p]), 2)
+        with open(p, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), text)                    # left as it was
+
+    def test_ledger_refuses_them(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        with self.assertRaises(ValueError):
+            ledger.append(os.path.join(d, "l.ndjson"), {"type": "note", "v": float("nan")})
+
+
+class Output(unittest.TestCase):
+    def test_a_console_that_is_not_utf8_never_fails(self):
+        import sys
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="ascii", newline="\n")
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        p = os.path.join(d, "r.scifx")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(record(name="Caf\u00e9 \u00b7 \u732b",
+                             description={"h": {"value": 1, "kind": "measured"}}), fh)
+        old = sys.stdout
+        sys.stdout = stream
+        try:
+            self.assertEqual(main(["show", p]), 0)
+            self.assertEqual(main(["check", p]), 0)
+        finally:
+            sys.stdout = old
+        stream.flush()
+        out = raw.getvalue().decode("ascii")
+        self.assertIn("Caf? ? ?", out)
+        self.assertIn("scifx 0.1, no profile", out)
+        self.assertIn("1 file(s), 1 clean, 0 error(s), 0 warning(s)", out)
+        import scifx.cli
+        self.assertEqual(scifx.cli.DOT, " \u00b7 ")             # put back afterwards
+
+
 class Schemas(unittest.TestCase):
     def test_schemas_are_valid_draft_2020_12(self):
         from jsonschema import Draft202012Validator

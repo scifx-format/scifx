@@ -6,8 +6,52 @@ named separately where they differ.
 
 ## 0.1.1
 
-Package 0.1.1. The format is still 0.1: no schema change, and nothing `scifx check`
-accepts or refuses has changed. Docs and examples only.
+Package 0.1.1. The format is still 0.1: no schema change. One new command, plainer
+wording in the spec, and two examples. The one change to what `scifx check` refuses:
+a record holding `NaN` or `Infinity`, which are not JSON.
+
+**New: `scifx verify <record>`**
+
+- Opens every file a record points at by path (each projection's `path`, and the `at`
+  of each reference), hashes it, and prints `ok`, `CHANGED` or `missing` for each, with
+  a summary line. It checks the record's seal first. A projection still `pending` is
+  listed, not counted as a failure. It exits with 1 on any mismatch, missing file or
+  broken seal, and 2 if the record points at no file.
+- Paths are read relative to the record's folder. A path that leaves it (`..`, an
+  absolute path, or a link out) is refused and named.
+- `hash_of: canonical` targets are hashed in canonical form. Standard library only;
+  nothing goes to the network.
+- On `examples/07-a-door.scifx`: the script and three files `ok`, `door-old.usda`
+  `CHANGED`. In the README, the tour (the door step) and `examples/README.md`.
+
+**Spec wording** ([docs/SPEC.md](docs/SPEC.md)). Corrections to description text
+(section 12); what the schemas accept is unchanged.
+
+- 2.1: the seal's `at` is not covered by its hash. It is informational until signing
+  binds it in 0.2.
+- 3.1: `witnessed` means observed directly at the thing, by someone or from something
+  on it; `by` names who or what. Nothing in 0.1 signs a fact.
+- 3.2: the record is the record of the thing, and lists the files made about it as
+  projections; it does not claim to be where their content is authored.
+- 3.3: fingerprints also sit in `prev` and `next`, not only in members named `hash`.
+- 4.1 and 11: canonical form is not yet the same in every language (numbers, key
+  order); a practical rule for writers until it is.
+- 5.2: the pre-rotation idea comes from KERI.
+- 11: a projection cannot yet say it is stale, superseded, or which facts it was built
+  from, and has no media type. The seal's time is not covered.
+- [docs/GUARANTEES.md](docs/GUARANTEES.md), G2: where it stands now mentions `verify`.
+
+**Fixes**
+
+- `scifx.ledger.canonical`, and so `scifx seal` and the ledger, refuse `NaN` and
+  `Infinity` instead of writing them. `scifx check` reports a record holding them as
+  not valid JSON instead of passing it, or failing with a traceback when it was sealed.
+- The `scifx` command's output never fails on a console that is not UTF-8: the ` · `
+  separator prints as `, ` there, and any other character it cannot show is replaced.
+- The sdist now carries `examples/`, `defs/` and `docs/` (a new `MANIFEST.in`), so the
+  tests pass from the sdist.
+
+**Docs and examples**
 
 - [examples/06-a-bicycle.scifx](examples/06-a-bicycle.scifx): a used bicycle with its
   repair receipt and its history as a ledger of relations. Facts of all four kinds and
@@ -23,6 +67,9 @@ accepts or refuses has changed. Docs and examples only.
   links hold.
 - Tests: the door passes, its three current files match their fingerprints and the
   old one does not, and the script makes the same bytes again.
+- Tests: `scifx verify` on 04, 06 and 07, changed, missing and canonical files,
+  paths that leave the folder, a broken seal; `NaN` refused; output on an ASCII
+  console.
 
 ## 0.1.0
 

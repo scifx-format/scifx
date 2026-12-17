@@ -69,6 +69,10 @@ literal `Z`. The rule: **take `seal` out, hash the canonical form of what is lef
 the seal back.** The seal holds `hash` and `at` and nothing else. In 0.2, `by` and `sig`
 are planned inside the seal: the record's key signs the hash.
 
+Because the whole seal is taken out before hashing, `at` is not covered by the hash.
+It is informational: anyone can change it without breaking the seal. Signing, planned
+for 0.2, is what will bind it.
+
 `scifx seal <file>` writes the seal, and `scifx check` checks it.
 
 ## 3. The four words and facts
@@ -93,7 +97,7 @@ A fact is an object with a `value` and a `kind`. The `kind` is one of exactly fo
 | `declared` | Somebody stated it. |
 | `derived` | A rule worked it out from other facts. |
 | `measured` | An instrument reported it. |
-| `witnessed` | A person observed it and puts their name to it. |
+| `witnessed` | It was observed directly, at the thing itself, by someone or from something on it. |
 
 ```json
 "height_mm": {
@@ -105,7 +109,10 @@ A fact is an object with a `value` and a `kind`. The `kind` is one of exactly fo
 }
 ```
 
-`by`, `at`, `from` and `note` are conventional and optional. A fact that is known to be
+`by`, `at`, `from` and `note` are conventional and optional. `by` names who or what
+the fact came from: a person, an instrument, a rule, or for a `witnessed` fact what was
+read (`"the label under the base"`). Nothing in 0.1 signs a fact: `kind` says how it
+is known, not that anyone vouches for it. A fact that is known to be
 missing says so with `"value": null` and `absent_because`.
 
 Any `kind` below the root must be one of the four. A `value` with no `kind` is a
@@ -115,13 +122,20 @@ warning, not an error, in 0.1.
 
 `description.projections` lists the files a thing has been exported to. Each entry has
 a `path`, and optionally a `hash` (or `null` while pending), a `status` of `built` or
-`pending`, and `animated`. The record is the source; each file is one projection of it.
+`pending`, and `animated`. The record is the record of the thing; the files made about
+it are listed as its projections. It does not claim to be where their content is
+authored: a model file may well be the source of the shape.
+
+`scifx verify <record>` opens each projection and each file a reference names with
+`at`, and says whether it still matches its fingerprint.
 
 ### 3.3 Fingerprints
 
-Every fingerprint the format defines sits in a member named `hash` and names its
-algorithm: `"sha256:<64 lowercase hex>"`. That covers slot references, projections,
-the seal, the ledger (section 8) and key events (section 5.2).
+Every fingerprint the format defines names its algorithm:
+`"sha256:<64 lowercase hex>"`. Most sit in a member named `hash`: slot references,
+projections, the seal and each ledger entry (section 8). Three hold a fingerprint under
+another name: a ledger entry's `prev`, and a key event's `prev` and `next`
+(section 5.2).
 
 A reader that meets an algorithm it does not know keeps the value and reports it
 unchecked. New algorithms are added by name, never by changing what `sha256:` means.
@@ -155,7 +169,9 @@ reference too. A reference is an object that carries `ref`:
 - `hash_of` is `canonical` (the target is JSON, hashed in canonical form) or `bytes`
   (any other file, hashed as stored).
 - Canonical form is the target serialised with sorted keys, no insignificant whitespace,
-  UTF-8, as `scifx.ledger.canonical` produces it.
+  UTF-8, as `scifx.ledger.canonical` produces it. It is not yet the same in every
+  language; section 11 says where it differs, and how to write JSON that hashes the same
+  everywhere. NaN and Infinity are not JSON, and `canonical` refuses them.
 - A reference carries facts about the reference only, never a summary of the target.
 - Hints a user interface needs before fetching go under `x-scifx:hint`, which is
   kept and never normative.
@@ -168,7 +184,8 @@ are replaced whole. A resolver must reject a reference cycle, and must keep an
 unresolvable reference as written rather than drop it.
 
 **Not built yet:** the `scifx` package checks the shape of a reference. It does not
-resolve references or recompute their fingerprints.
+resolve references or apply overrides. `scifx verify` recomputes the fingerprint of a
+file a reference names with `at`, inside the record's folder; it fetches nothing else.
 
 ## 5. Identifiers
 
@@ -219,6 +236,11 @@ An authority keeps a key event log: a JSON array of events, oldest first.
   stored).
 - `sig` signs `scifx/key-event/1` NUL the canonical JSON of the event without `sig` and
   `sig_old`.
+
+The idea of committing now to the hash of the next key (pre-rotation) comes from KERI,
+the Key Event Receipt Infrastructure, specified at the Trust over IP Foundation:
+<https://trustoverip.github.io/kswg-keri-specification/>. This log is much smaller than
+KERI and is not compatible with it.
 
 A reader accepts a log only if all of these hold:
 
@@ -405,7 +427,23 @@ Where this text and a schema disagree, that is a bug; please report it.
   grant classifies its verbs by consequence. The format does not publish a table.
 - **Record files.** A schema for the separate files a slot reference points at is
   drafted but not part of this release.
-- **Canonical numbers.** Canonical form does not yet pin how numbers are written.
+- **Portable canonical form.** Canonical form (section 4.1) is what Python's `json`
+  module writes, and other languages write some values differently, so the same record
+  can hash differently. Numbers: Python writes `1.0` and `1e+16` where JavaScript writes
+  `1` and `10000000000000000`. Key order: keys sort by Unicode code point, where
+  JavaScript and RFC 8785 sort by UTF-16 code units; the two can differ when a key holds
+  a character above U+FFFF. NaN and Infinity: package 0.1.0 could write them; from
+  0.1.1 it refuses them. Until canonical form is pinned down, a writer whose hashes must
+  come out the same elsewhere should use integers where it can (millimetres, not
+  metres), between -(2^53 - 1) and 2^53 - 1; never write NaN or Infinity; and use ASCII
+  member names. A number with a fraction, between 0.0001 and 10^16, such as `13.4`, is
+  written the same way by Python and JavaScript.
+- **The seal's time.** `at` in a seal is not covered by its hash (section 2.1).
+- **Projection state.** A projection cannot yet say it is stale, superseded, or which
+  version of the facts it was built from. A file that changed shows up only as a
+  fingerprint that no longer matches.
+- **Projection media types.** A projection has no media type. Its path's extension is
+  the only hint of what it is.
 
 ## 12. Versioning
 

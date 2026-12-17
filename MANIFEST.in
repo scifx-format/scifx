@@ -1,0 +1,6 @@
+# The sdist carries what its tests need: the examples and the grant definition.
+graft examples
+graft defs
+graft docs
+global-exclude *.py[cod]
+prune **/__pycache__

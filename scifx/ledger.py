@@ -21,7 +21,15 @@ LOCK_WAIT_S = 30
 
 
 def canonical(obj):
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    """Sorted keys, no insignificant whitespace, UTF-8. See SPEC section 4.1 and the
+    limits in section 11: numbers and non-ASCII keys are not yet portable.
+    NaN and Infinity are refused: JSON has no such numbers."""
+    try:
+        s = json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                       allow_nan=False)
+    except ValueError:
+        raise ValueError("NaN and Infinity have no canonical form: JSON has no such numbers")
+    return s.encode("utf-8")
 
 
 def digest(entry):
@@ -97,7 +105,7 @@ def append_many(path, entries):
                 last = e
             if out:
                 with open(path, "a", encoding="utf-8", newline="\n") as f:
-                    f.write("".join(json.dumps(e, ensure_ascii=False, sort_keys=True) + "\n" for e in out))
+                    f.write("".join(json.dumps(e, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n" for e in out))
                     f.flush()
                     os.fsync(f.fileno())
             return out
@@ -116,7 +124,11 @@ def verify(path):
             return {"ok": False, "entries": len(rows), "broken_at": n, "why": "seq is %r, expected %d -- a gap or a reorder" % (e.get("seq"), n)}
         if e.get("prev") != prev:
             return {"ok": False, "entries": len(rows), "broken_at": n, "why": "prev does not match entry %d's hash -- an earlier line was edited or removed" % (n - 1)}
-        if digest(e) != e.get("hash"):
+        try:
+            mine = digest(e)
+        except ValueError as x:
+            return {"ok": False, "entries": len(rows), "broken_at": n, "why": str(x)}
+        if mine != e.get("hash"):
             return {"ok": False, "entries": len(rows), "broken_at": n, "why": "this line's content does not match its own hash -- it was edited"}
         prev = e["hash"]
     return {"ok": True, "entries": len(rows), "head": prev}

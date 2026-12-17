@@ -62,9 +62,15 @@ class Finding:
         return "%-5s %-34s %s" % (self.level, self.where[:34], self.message)
 
 
+def _reject_nan(name: str) -> Any:
+    raise ValueError("%s is not JSON" % name)
+
+
 def _load(path: str) -> Any:
+    # Python's json reads NaN and Infinity; JSON has no such numbers, and they have
+    # no canonical form to seal (SPEC section 11).
     with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return json.load(fh, parse_constant=_reject_nan)
 
 
 def _is_grants(record: Dict[str, Any]) -> bool:

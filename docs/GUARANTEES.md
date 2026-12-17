@@ -39,7 +39,9 @@ operator with their deeds or insurance papers to benefit from it.
 *Would violate it:* a hosted tier where documents must be uploaded to be indexed; any
 field that requires a URL under our control.
 
-*Where it stands:* true of the schemas (`path` plus a `sha256:` hash). Not yet tested.
+*Where it stands:* true of the schemas (`path` plus a `sha256:` hash). `scifx verify`
+opens each file from the record's own folder and compares it with its hash; it sends
+nothing anywhere. That the schemas need no upload is not yet tested.
 
 ## G3. No authority baked into identity
 

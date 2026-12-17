@@ -1,8 +1,9 @@
 # A five-minute tour
 
 For developers. You need Python 3.9 or later and git. Every command here was run
-on Windows PowerShell and in a POSIX shell, with `scifx` 0.1.0 from PyPI and with
-0.1.1. The outputs are copied from those runs, trimmed where marked.
+on Windows PowerShell and in a POSIX shell, with `scifx` 0.1.1. The outputs are copied
+from those runs, trimmed where marked. On a console that is not UTF-8, the ` · `
+between counts prints as `, `.
 
 Where Windows and Linux or macOS differ, both are given.
 
@@ -175,8 +176,8 @@ Windows PowerShell:
 ```
 
 They match. Change one character in the receipt and they stop matching. `scifx
-check` checks that a fingerprint is well formed; it does not open the file. In 0.1,
-comparing the two is this step.
+check` checks that a fingerprint is well formed; it does not open the file.
+`scifx verify` does open it, and does this for every file a record points at (step 7).
 
 The bike's history is a ledger: one line per entry, each carrying the hash of the
 line before. Check its links:
@@ -216,7 +217,36 @@ shape, a plain slab, is `derived` from the three sizes by `examples/door/make_do
 which reads the record and writes the three files. The record lists each file under
 `projections`, by path and fingerprint.
 
-Print the fingerprints the record holds:
+Check every file the record points at:
+
+```
+scifx verify examples/07-a-door.scifx
+```
+
+```
+seal     ok       the record matches its seal
+ok       door/make_door.py
+ok       door/door.gltf
+ok       door/door.usda
+ok       door/door.ifc
+CHANGED  door/door-old.usda
+           recorded  sha256:accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c
+           on disk   sha256:e06f86e92460283869f0dd3a0573b95fdddcb65fdbd238779f7c03e5ebd3439d
+
+5 file(s) · 4 ok · 1 changed · 0 missing
+```
+
+The record still matches its seal, so the fingerprints in it are the ones that were
+recorded. The script and three files match. `door-old.usda` does not: somebody
+changed its height by hand after it was recorded, and nobody updated the record. The
+file is no longer the one the record describes. `verify` says that; it does not say
+what changed. 0.1 has no way for a record to mark a file stale, so the fingerprint is
+how you find out. Because a file changed, the command exits with 1.
+
+`verify` reads paths relative to the record's folder, and refuses any path that leaves
+it (`..` or an absolute path).
+
+Check it yourself. Print the fingerprints the record holds:
 
 ```
 python -c "import json; p = json.load(open('examples/07-a-door.scifx', encoding='utf-8'))['description']['projections']; [print(v['hash'][7:] + '  examples/' + v['path']) for v in p.values()]"
@@ -243,10 +273,7 @@ e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  examples/door/
 e06f86e92460283869f0dd3a0573b95fdddcb65fdbd238779f7c03e5ebd3439d  examples/door/door-old.usda
 ```
 
-Three match. `door-old.usda` does not: somebody changed its height by hand after it
-was recorded, and nobody updated the record. The file is no longer the one the record
-describes. The mismatch says that; it does not say what changed. 0.1 has no way for a
-record to mark a file stale, so the fingerprint is how you find out.
+The same answer: three match, `door-old.usda` does not.
 
 The three current files can be made again from the record:
 
