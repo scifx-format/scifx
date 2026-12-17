@@ -34,9 +34,11 @@ A `seal` fingerprints the whole record: take the seal out, hash what is left.
 ## Check a record
 
 ```
-pip install git+https://github.com/scifx-format/scifx
+pip install scifx
 scifx check examples/
 ```
+
+To install from source instead: `pip install git+https://github.com/scifx-format/scifx`.
 
 `scifx check` validates every `.scifx` file below a folder against the format's
 schema, plus the rules a schema cannot express. `scifx show <file>` counts how the
@@ -57,6 +59,21 @@ prints your authority, the 32 characters every id you issue begins with:
 holds the key in force, a recovery key to keep offline in two places, and the key
 event log. To let a domain you own point at it, serve the output of
 `scifx alias sign my-keys example.org` at `https://example.org/.well-known/scifx`.
+
+## What 0.1 does not do yet
+
+Said plainly, so nobody builds on an assumption:
+
+- **A valid record is not a true or authorised one.** `check` tests shape and the rules
+  around it, not whether the facts are right or who may act on them.
+- **Grants are declared, not enforced here.** The format describes who may do what;
+  whatever honours a grant must enforce it (Xenia, for example, enforces its own shares). Whether
+  `permissions` stays in the format is an open decision ([GUARANTEES](docs/GUARANTEES.md), G4).
+- **The seal is a hash, not yet a signature.** Signing it is planned for 0.2.
+- **No reference resolver, no canonical numbers, no second implementation yet.**
+
+The full list is [SPEC section 11](docs/SPEC.md#11-not-in-01). Questions, objections and
+better ideas are welcome in [Discussions](https://github.com/scifx-format/scifx/discussions).
 
 ## Read more
 
