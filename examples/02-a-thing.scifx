@@ -1,0 +1,38 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/h2xw9r5d",
+  "name": "Front door",
+  "kind": "example",
+  "def": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/assembly.door@1.0.0",
+  "identity": {
+    "place": {
+      "at": "12 Meridian Row (fictional)",
+      "room": "front entrance",
+      "kind": "declared"
+    }
+  },
+  "description": {
+    "height_mm": {
+      "value": 2032,
+      "kind": "measured",
+      "by": "tape measure",
+      "at": "2026-09-06",
+      "note": "±2 mm, uncalibrated. Good enough to order against."
+    },
+    "width_mm": {
+      "value": 914,
+      "kind": "declared",
+      "note": "off the manufacturer's website, never checked"
+    },
+    "fire_rating_minutes": {
+      "value": null,
+      "kind": "declared",
+      "absent_because": "no certificate found in the handover pack",
+      "at": "2026-09-06"
+    }
+  },
+  "seal": {
+    "hash": "sha256:b41bf8950360e20c3428d6d67b4d01ff74a47edb215d1458c98dd38e3ae3db91",
+    "at": "2026-12-07T12:00:00Z"
+  }
+}

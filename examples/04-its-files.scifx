@@ -1,0 +1,30 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/m8fz4b6q",
+  "name": "GPO 706 telephone",
+  "kind": "example",
+  "description": {
+    "projections": {
+      "sheet": {
+        "path": "phone-sheet.txt",
+        "status": "built",
+        "hash": "sha256:c963d02877c7ef85240b23e103ef87dab2ed0021113e1c5dfee14ea419c054fb"
+      },
+      "label": {
+        "path": "phone-label.png",
+        "status": "pending",
+        "hash": null
+      }
+    },
+    "serial": {
+      "value": "706L-41520",
+      "kind": "witnessed",
+      "by": "the label under the base"
+    },
+    "colour": {
+      "value": "two-tone grey",
+      "kind": "declared",
+      "note": "from the seller's listing, never checked"
+    }
+  }
+}

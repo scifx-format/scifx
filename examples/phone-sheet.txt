@@ -1,0 +1,8 @@
+GPO 706 telephone: data sheet
+
+Serial: 706L-41520 (read off the label under the base)
+Colour: two-tone grey (the seller's word)
+
+This file is a projection of examples/04-its-files.scifx.
+Its sha256 fingerprint is written in that record. Change one
+character here and the fingerprint no longer matches.

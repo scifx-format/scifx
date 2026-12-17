@@ -1,0 +1,94 @@
+# scifx
+
+`.scifx` is an open format for records about physical things: what a thing is, and how
+each fact about it is known. A record is a small JSON file. Every fact says whether it
+was declared, derived, measured or witnessed, and files about the thing are pointed at
+by path and fingerprint (`sha256:...`) rather than copied in.
+
+This repository holds the format's description, its JSON Schemas, and `scifx`, a
+Python checker.
+
+## The smallest record
+
+```json
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/c4vq7k2m",
+  "name": "Kitchen chair"
+}
+```
+
+What a record says sits under four words: `identity` (what it is), `description`
+(what it is like), `permissions` (who may do what) and `history` (what happened). A
+fact says how it is known:
+
+```json
+"description": {
+  "height_mm": { "value": 450, "kind": "measured", "by": "tape measure", "at": "2026-09-06" }
+}
+```
+
+A `seal` fingerprints the whole record: take the seal out, hash what is left.
+`scifx seal <file>` writes one.
+
+## Check a record
+
+```
+pip install git+https://github.com/scifx-format/scifx
+scifx check examples/
+```
+
+`scifx check` validates every `.scifx` file below a folder against the format's
+schema, plus the rules a schema cannot express. `scifx show <file>` counts how the
+facts in a record are known. If the `scifx` command is not on your PATH,
+`python -m scifx` does the same.
+
+`check` tells you whether a record is well formed. It cannot tell you whether it is
+true.
+
+## Your own ids
+
+```
+scifx key new my-keys
+```
+
+prints your authority, the 32 characters every id you issue begins with:
+`scifx://<authority>/...`. It comes from your first key and never changes. The folder
+holds the key in force, a recovery key to keep offline in two places, and the key
+event log. To let a domain you own point at it, serve the output of
+`scifx alias sign my-keys example.org` at `https://example.org/.well-known/scifx`.
+
+## Read more
+
+- [docs/SPEC.md](docs/SPEC.md): the format, section by section
+- [docs/GUARANTEES.md](docs/GUARANTEES.md): what the format commits never to do
+- [examples/](examples/): five records, one broken on purpose
+- [defs/](defs/): the grant definition
+- `scifx/schemas/`: the JSON Schemas
+
+## Who uses it
+
+Anything whose identity and history should outlast the software around it: buildings
+and homes, the equipment in them, products, collections, documents and the things people
+own. The first company to build on it is [SciFX Homes Inc.](https://scifx.homes) The
+format is not tied to any one use or company.
+
+## Status
+
+Early: format 0.1, checker 0.1. The schemas may still change, and when they do the
+format version changes with them. `check` and `show` work; there is no reference
+resolver yet.
+
+## Name and conformance
+
+"scifx" is the name of this format. A file or a tool may call itself scifx if it
+follows a published version of the format and passes `scifx check`. Changed versions
+are welcome under the licence, under another name, so that a scifx file means the same
+thing everywhere.
+
+## Licence
+
+Code and schemas: Apache-2.0 ([LICENSE](LICENSE)).
+Documentation: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)).
+
+Copyright 2026 SciFX Corp.

@@ -1,0 +1,3 @@
+# Keep every file byte-for-byte as committed, on every platform,
+# so fingerprints (sha256) match after a clone on Windows too.
+* -text

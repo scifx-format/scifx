@@ -1,0 +1,120 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://i56xde6mhrzwdfwsdv5a4acsazu45tpx/defs/access.grant@1.0.0",
+  "name": "Grant",
+  "kind": "definition",
+  "description": {
+    "says": "One named holder may use named verbs on named things for a named window. The issuer writes it and signs it. A grant is a document the holder presents back to its issuer; the issuer checks it, and is the only one who can carry the verbs out.",
+    "schema": "https://scifx.com/schemas/scifx-grant-0.1.schema.json",
+    "fields": {
+      "id": {
+        "required": true,
+        "type": "identifier",
+        "label": "Grant",
+        "says": "The grant's own identity, scifx://<issuer authority>/<path>. It never changes, including when the grant is revoked."
+      },
+      "issuer": {
+        "required": true,
+        "type": "identifier",
+        "label": "Issued by",
+        "says": "The authority that issued it. Its key in force signs the grant, and only it can carry out the verbs."
+      },
+      "holder": {
+        "required": true,
+        "type": "object",
+        "label": "Held by",
+        "says": "Who may use it. One shape for a person and for another system's automation: what is checked is a signature, and a key does not know whether a hand or a program holds it.",
+        "members": {
+          "id": { "required": true, "says": "the holder's identifier" },
+          "pub": { "required": true, "says": "the holder's Ed25519 public key, 32 bytes, base64url without padding. The holder signs every request with it, and the issuer checks that signature against this key." },
+          "kind": { "required": true, "says": "person, home or service. Descriptive only: nothing that checks a grant may decide anything on it." },
+          "says": { "required": false, "says": "who this is, in words" }
+        }
+      },
+      "things": {
+        "required": true,
+        "type": "list of identifiers",
+        "label": "Things",
+        "says": "The things the verbs apply to, by identity, so the grant survives a rename. At least one: an empty grant is invalid, not harmless."
+      },
+      "verbs": {
+        "required": true,
+        "type": "list of verbs",
+        "label": "May",
+        "says": "What the holder may do, as <domain>.<action>. Every verb applies to every thing; a different verb for a different thing is a second grant. Verbs are not a closed list: whoever honours a grant classifies each verb by consequence, and treats a verb it does not know as the most dangerous class."
+      },
+      "window": {
+        "required": true,
+        "type": "object",
+        "label": "When",
+        "says": "from and until, ISO-8601 with an explicit offset or Z. until is always present; null means no end, which whoever honours the grant allows only for verbs whose class permits it."
+      },
+      "uses": {
+        "required": false,
+        "type": "integer or \"unlimited\"",
+        "label": "Uses left",
+        "says": "How many more times it may be used. \"unlimited\" needs unlimited_because, a sentence somebody wrote."
+      },
+      "unlimited_because": {
+        "required": false,
+        "type": "text",
+        "label": "Why unlimited",
+        "says": "Why uses is unlimited."
+      },
+      "delegable": {
+        "required": true,
+        "type": "boolean",
+        "label": "May be passed on",
+        "says": "Whether the holder may issue a narrower grant from this one."
+      },
+      "delegation": {
+        "required": false,
+        "type": "object",
+        "label": "Passed on from",
+        "says": "On a grant made from another: parent (its identifier), parent_sig (sha256 of the parent's signature value, hex), depth, and max_depth. Its verbs and things are subsets of the parent's and its window ends no later."
+      },
+      "requires": {
+        "required": false,
+        "type": "list",
+        "label": "Only while",
+        "says": "Conditions on the issuer's own things, checked by the issuer when the grant is used: each is an id, a prop and the value it must be. Nothing the holder reports about itself can be a condition."
+      },
+      "quorum": {
+        "required": false,
+        "type": "integer",
+        "label": "Signatures needed",
+        "says": "How many distinct holders must sign one request. Default 1."
+      },
+      "notify": {
+        "required": false,
+        "type": "list",
+        "label": "Tell",
+        "says": "Who is told each time it is used. Accountability, not access control."
+      },
+      "reason": {
+        "required": true,
+        "type": "text",
+        "label": "Why",
+        "says": "Why this grant exists, in one sentence, written by whoever issued it."
+      },
+      "issued_at": {
+        "required": true,
+        "type": "time",
+        "label": "Issued",
+        "says": "When the issuer signed it. Not the same as window.from."
+      },
+      "signature": {
+        "required": true,
+        "type": "object",
+        "label": "Signature",
+        "says": "alg ed25519; kid, the first 16 hex characters of sha256 of the signing key; value, 64 bytes base64url without padding; over, the context scifx/grant/1; at. The issuer signs over scifx/grant/1, a NUL byte, and the canonical JSON of the grant with signature.value empty and without revoked."
+      },
+      "revoked": {
+        "required": false,
+        "type": "object",
+        "label": "Revoked",
+        "says": "On the issuer's own copy only: at, by and why. Revocation is a check the issuer makes against its own copy, never a claim the holder's copy carries."
+      }
+    }
+  }
+}

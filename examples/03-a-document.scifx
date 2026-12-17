@@ -1,0 +1,30 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/p6ne3t8j",
+  "name": "Title deed",
+  "kind": "example",
+  "description": {
+    "issued": {
+      "value": "1997-04-11",
+      "kind": "witnessed",
+      "by": "Example Land Registry"
+    },
+    "instances": [
+      {
+        "at": "solicitor's safe, Example LLP",
+        "kind": "witnessed",
+        "note": "somebody can physically go and look"
+      },
+      {
+        "at": "laptop, study",
+        "kind": "witnessed"
+      },
+      {
+        "at": "cloud, eu-west-1",
+        "kind": "declared",
+        "jurisdiction": "IE",
+        "note": "the provider names a region. nobody can verify a building."
+      }
+    ]
+  }
+}

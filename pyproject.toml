@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scifx"
+# The version lives in scifx/__init__.py (__version__).
+dynamic = ["version"]
+description = "An open format for records about physical things, and a checker for it."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-docs"]
+authors = [{ name = "SciFX Corp." }]
+keywords = ["scifx", "records", "provenance", "identity", "json-schema", "physical-objects"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = ["jsonschema>=4.0", "cryptography>=43"]
+
+[project.urls]
+Homepage = "https://scifx.com"
+Source = "https://github.com/scifx-format/scifx"
+Issues = "https://github.com/scifx-format/scifx/issues"
+
+[project.scripts]
+scifx = "scifx.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "scifx.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["scifx*"]
+
+[tool.setuptools.package-data]
+scifx = ["schemas/*.json"]
