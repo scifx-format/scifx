@@ -58,11 +58,12 @@ FAIL  05-broken-on-purpose.scifx
         error /description/part_of/id            not a well-formed scifx identifier
         warn  /description/weight_kg             a value with no `kind` -- how is it known?
 ok    06-a-bicycle.scifx
+ok    07-a-door.scifx
 
-6 file(s) · 5 clean · 3 error(s) · 1 warning(s)
+7 file(s) · 6 clean · 3 error(s) · 1 warning(s)
 ```
 
-Five pass. `05` is broken on purpose, so the command exits with 1. `check` tests
+Six pass. `05` is broken on purpose, so the command exits with 1. `check` tests
 shape: the schema, and the rules a schema cannot express. It cannot tell you whether
 a record is true.
 
@@ -92,7 +93,7 @@ known, and the record says so, with a reason.
 
 Two files sit next to it: a repair receipt and the bike's history. The record
 points at each by path and fingerprint. [examples/README.md](../examples/README.md)
-walks through all six records.
+walks through all seven records.
 
 ## 4. Change one fact
 
@@ -188,7 +189,80 @@ python -c "import scifx; print(scifx.ledger.verify('examples/bike-history.ndjson
 {'ok': True, 'entries': 10, 'head': 'sha256:1f2d0046a25362c2a5382c1773f294c42e52ede8ab6253e0f08ae9a8a2befdbe'}
 ```
 
-## 7. Make your own ids
+## 7. A thing with many files: the door (optional)
+
+A door can have a glTF file, a USD file and an IFC file. scifx does not replace any of
+them, and does not read inside them. The record says which files exist, which are
+current, and how each was made.
+
+```
+scifx show examples/07-a-door.scifx
+```
+
+```
+Interior door
+scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t
+scifx 0.1 · no profile
+
+how 6 fact(s) are known
+  witnessed    2  ##
+  measured     1  #
+  derived      1  #
+  declared     2  ##
+```
+
+The height and width are `declared`, and made up. The thickness is `measured`. The
+shape, a plain slab, is `derived` from the three sizes by `examples/door/make_door.py`,
+which reads the record and writes the three files. The record lists each file under
+`projections`, by path and fingerprint.
+
+Print the fingerprints the record holds:
+
+```
+python -c "import json; p = json.load(open('examples/07-a-door.scifx', encoding='utf-8'))['description']['projections']; [print(v['hash'][7:] + '  examples/' + v['path']) for v in p.values()]"
+```
+
+```
+0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  examples/door/door.gltf
+44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  examples/door/door.usda
+e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  examples/door/door.ifc
+accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c  examples/door/door-old.usda
+```
+
+Now hash the files. Linux: `sha256sum examples/door/door*.*`. macOS:
+`shasum -a 256 examples/door/door*.*`. Windows PowerShell:
+
+```
+foreach ($f in 'door.gltf','door.usda','door.ifc','door-old.usda') { (Get-FileHash examples/door/$f).Hash.ToLower() + "  examples/door/$f" }
+```
+
+```
+0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  examples/door/door.gltf
+44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  examples/door/door.usda
+e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  examples/door/door.ifc
+e06f86e92460283869f0dd3a0573b95fdddcb65fdbd238779f7c03e5ebd3439d  examples/door/door-old.usda
+```
+
+Three match. `door-old.usda` does not: somebody changed its height by hand after it
+was recorded, and nobody updated the record. The file is no longer the one the record
+describes. The mismatch says that; it does not say what changed. 0.1 has no way for a
+record to mark a file stale, so the fingerprint is how you find out.
+
+The three current files can be made again from the record:
+
+```
+python examples/door/make_door.py
+```
+
+```
+sha256:0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  door.gltf
+sha256:44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  door.usda
+sha256:e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  door.ifc
+```
+
+Same bytes, same fingerprints.
+
+## 8. Make your own ids
 
 Every example id begins with `53qeido4ns5m3lgikqngr3hqvklgyaws`, an example
 authority whose private key is published, so it belongs to nobody. Make your own,
@@ -222,9 +296,9 @@ recovery-key.pem  is the committed next key. Move it offline.
 
 The folder holds two private keys, unencrypted. Keep it out of git.
 
-## 8. Read next
+## 9. Read next
 
 - [README: what 0.1 does not do yet](../README.md#what-01-does-not-do-yet)
 - [docs/SPEC.md](SPEC.md): the format, section by section
 - [docs/GUARANTEES.md](GUARANTEES.md): what the format commits never to do
-- [examples/README.md](../examples/README.md): the six examples, one by one
+- [examples/README.md](../examples/README.md): the seven examples, one by one

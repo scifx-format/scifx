@@ -35,7 +35,7 @@ def ex(name):
 class Examples(unittest.TestCase):
     def test_good_examples_are_clean(self):
         for n in ("01-smallest", "02-a-thing", "03-a-document", "04-its-files",
-                  "06-a-bicycle"):
+                  "06-a-bicycle", "07-a-door"):
             with self.subTest(n):
                 self.assertEqual(scifx.validate_path(ex(n + ".scifx")), [])
 
@@ -61,6 +61,60 @@ class Examples(unittest.TestCase):
         owners = [e["to"] for e in edges.values()
                   if e["rel"] == "owned_by" and rel.is_active(e)]
         self.assertEqual(owners, ["scifx://%s/h5pw2m8c" % A])   # sold on
+
+    def test_door_projections_current_and_stale(self):
+        from scifx.hashes import fingerprint_bytes
+        with open(ex("07-a-door.scifx"), encoding="utf-8") as fh:
+            door = json.load(fh)
+        self.assertEqual(scifx.check_seal(door)[0], "ok")
+        made = {}
+        for name, p in door["description"]["projections"].items():
+            with open(ex(p["path"]), "rb") as fh:
+                made[name] = fingerprint_bytes(fh.read()) == p["hash"]
+        # three current files match; the old one was edited after it was recorded
+        self.assertEqual(made, {"gltf": True, "usd": True, "ifc": True, "usd_old": False})
+        g = door["description"]["generator"]
+        with open(ex(g["at"]), "rb") as fh:
+            self.assertEqual(fingerprint_bytes(fh.read()), g["hash"])
+
+    def test_door_script_makes_the_same_bytes(self):
+        import subprocess
+        import sys
+        names = ("door.gltf", "door.usda", "door.ifc")
+        tmp = tempfile.mkdtemp()
+        try:
+            os.mkdir(os.path.join(tmp, "door"))
+            shutil.copy(ex("07-a-door.scifx"), tmp)
+            shutil.copy(ex("door/make_door.py"), os.path.join(tmp, "door"))
+            subprocess.run([sys.executable, os.path.join(tmp, "door", "make_door.py")],
+                           check=True, stdout=subprocess.DEVNULL)
+            for n in names:
+                with self.subTest(n), open(ex("door/" + n), "rb") as a,                         open(os.path.join(tmp, "door", n), "rb") as b:
+                    self.assertEqual(a.read(), b.read())
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_door_gltf_is_well_formed(self):
+        import base64
+        import struct
+        with open(ex("door/door.gltf"), encoding="utf-8") as fh:
+            g = json.load(fh)
+        self.assertEqual(g["asset"]["version"], "2.0")
+        buf = g["buffers"][0]
+        prefix = "data:application/octet-stream;base64,"
+        self.assertTrue(buf["uri"].startswith(prefix))
+        data = base64.b64decode(buf["uri"][len(prefix):])
+        self.assertEqual(len(data), buf["byteLength"])
+        for v in g["bufferViews"]:
+            self.assertLessEqual(v["byteOffset"] + v["byteLength"], len(data))
+        pos = g["accessors"][0]
+        view = g["bufferViews"][pos["bufferView"]]
+        xyz = struct.unpack_from("<%df" % (3 * pos["count"]), data, view["byteOffset"])
+        for k in range(3):
+            self.assertEqual(min(xyz[k::3]), pos["min"][k])
+            self.assertEqual(max(xyz[k::3]), pos["max"][k])
+        # the box is the record's size, in metres (float32)
+        self.assertEqual([round(x, 6) for x in pos["max"]], [0.826, 2.04, 0.04])
 
     def test_broken_example_is_caught(self):
         f = scifx.validate_path(ex("05-broken-on-purpose.scifx"))

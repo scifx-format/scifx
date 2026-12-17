@@ -11,11 +11,18 @@ accepts or refuses has changed. Docs and examples only.
 
 - [examples/06-a-bicycle.scifx](examples/06-a-bicycle.scifx): a used bicycle with its
   repair receipt and its history as a ledger of relations. Facts of all four kinds and
-  one absent fact. The examples are now six records, one broken on purpose.
+  one absent fact.
+- [examples/07-a-door.scifx](examples/07-a-door.scifx): an interior door and three files
+  of it, in glTF, USD and IFC, listed as projections by path and fingerprint, with the
+  small script that wrote them from the record's numbers. One older file no
+  longer matches its fingerprint, on purpose. The examples are now seven records, one
+  broken on purpose.
 - [docs/TOUR.md](docs/TOUR.md): a five-minute tour for developers, linked from the
   README.
 - Tests: the bicycle passes, its two files match their fingerprints, and its ledger's
   links hold.
+- Tests: the door passes, its three current files match their fingerprints and the
+  old one does not, and the script makes the same bytes again.
 
 ## 0.1.0
 

@@ -1,10 +1,10 @@
 # Examples
 
-Six records you can read, run and break. Everything here is a fictional
+Seven records you can read, run and break. Everything here is a fictional
 specimen: no real address, no real person, no real serial number.
 
 ```
-scifx check examples/          # five pass, one fails on purpose
+scifx check examples/          # six pass, one fails on purpose
 scifx show  examples/02-a-thing.scifx
 ```
 
@@ -71,6 +71,28 @@ The record goes with the bicycle when it is sold. Check the two files with
 ```
 python -c "import scifx; print(scifx.ledger.verify('examples/bike-history.ndjson'))"
 ```
+
+**`07-a-door.scifx`**: an interior door and its 3D files. Its height and width
+are `declared`, and made up for this example. Its thickness is `measured`. The mark
+pencilled on its top edge is `witnessed`. Its shape, a plain slab, is `derived`
+from the three sizes.
+
+The folder `door/` holds the same door three times: `door.gltf` (glTF 2.0),
+`door.usda` (USD) and `door.ifc` (IFC4). Each is a box of the door's size, in
+metres. `door/make_door.py` wrote all three from the record's numbers. Run it
+again and you get the same bytes. The record points at the script by path and
+fingerprint, and lists each file under `projections`, with its fingerprint.
+
+scifx does not replace glTF, USD or IFC, and does not read inside them. It is the
+record of the thing across all its files: which files exist, which are current,
+and how each was made.
+
+One of the four files is stale. `door-old.usda` is an older USD file. After it was
+recorded, somebody changed its height by hand, and nobody updated the record. Hash
+the four files with `sha256sum examples/door/*` (or `Get-FileHash`) and compare
+them with the record: three match, `door-old.usda` does not. 0.1 has no way for a
+record to mark a file stale, and a projection cannot say how it was made; here the
+record says it once, in `shape`. The fingerprint is how you find out.
 
 ## Whose ids these are
 

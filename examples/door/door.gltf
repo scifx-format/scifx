@@ -1,0 +1,94 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "scifx example (make_door.py)",
+    "extras": {
+      "scifx": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t"
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Door",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Slab",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1
+          },
+          "indices": 2,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3",
+      "min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max": [
+        0.8259999752044678,
+        2.0399999618530273,
+        0.03999999910593033
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 288,
+      "byteLength": 288,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 72,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 648,
+      "uri": "data:application/octet-stream;base64,AAAAAAAAAAAK1yM9vHRTPwAAAAAK1yM9vHRTP1yPAkAK1yM9AAAAAFyPAkAK1yM9vHRTPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFyPAkAAAAAAvHRTP1yPAkAAAAAAvHRTPwAAAAAK1yM9vHRTPwAAAAAAAAAAvHRTP1yPAkAAAAAAvHRTP1yPAkAK1yM9AAAAAAAAAAAAAAAAAAAAAAAAAAAK1yM9AAAAAFyPAkAK1yM9AAAAAFyPAkAAAAAAAAAAAFyPAkAK1yM9vHRTP1yPAkAK1yM9vHRTP1yPAkAAAAAAAAAAAFyPAkAAAAAAAAAAAAAAAAAAAAAAvHRTPwAAAAAAAAAAvHRTPwAAAAAK1yM9AAAAAAAAAAAK1yM9AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8AEAARABIAEAASABMAFAAVABYAFAAWABcA"
+    }
+  ]
+}

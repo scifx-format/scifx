@@ -1,0 +1,77 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t",
+  "name": "Interior door",
+  "kind": "example",
+  "def": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/assembly.door@1.0.0",
+  "identity": {
+    "mark": {
+      "value": "D07",
+      "kind": "witnessed",
+      "by": "pencilled on the top edge of the leaf",
+      "at": "2026-11-02"
+    }
+  },
+  "description": {
+    "height_mm": {
+      "value": 2040,
+      "kind": "declared",
+      "note": "made up for this example, like the width and the door itself."
+    },
+    "width_mm": {
+      "value": 826,
+      "kind": "declared",
+      "note": "made up for this example."
+    },
+    "thickness_mm": {
+      "value": 40,
+      "kind": "measured",
+      "by": "calliper",
+      "at": "2026-11-02",
+      "note": "a made-up reading of a made-up door, ±0.1 mm."
+    },
+    "shape": {
+      "value": "a plain slab: a box of width × height × thickness, in metres",
+      "kind": "derived",
+      "from": [
+        "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t#width_mm",
+        "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t#height_mm",
+        "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t#thickness_mm"
+      ],
+      "by": "door/make_door.py, which reads the three facts above and writes door.gltf, door.usda and door.ifc"
+    },
+    "generator": {
+      "ref": "scifx:/r8mf3c6v",
+      "at": "door/make_door.py",
+      "hash": "sha256:5cbfbbcd2f534b49b02da9b64ba7e8697a1175849225c5356e0c59a3aacc2b54",
+      "hash_of": "bytes",
+      "kind": "witnessed"
+    },
+    "projections": {
+      "gltf": {
+        "path": "door/door.gltf",
+        "status": "built",
+        "hash": "sha256:0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a"
+      },
+      "usd": {
+        "path": "door/door.usda",
+        "status": "built",
+        "hash": "sha256:44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9"
+      },
+      "ifc": {
+        "path": "door/door.ifc",
+        "status": "built",
+        "hash": "sha256:e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3"
+      },
+      "usd_old": {
+        "path": "door/door-old.usda",
+        "status": "built",
+        "hash": "sha256:accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c"
+      }
+    }
+  },
+  "seal": {
+    "hash": "sha256:cda1c5dae2e87f2d3241e5e7b7742384e64a57e31a93f1606667cec2ef23f644",
+    "at": "2026-12-17T22:37:01Z"
+  }
+}

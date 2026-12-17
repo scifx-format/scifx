@@ -81,7 +81,7 @@ better ideas are welcome in [Discussions](https://github.com/scifx-format/scifx/
 
 - [docs/SPEC.md](docs/SPEC.md): the format, section by section
 - [docs/GUARANTEES.md](docs/GUARANTEES.md): what the format commits never to do
-- [examples/](examples/): six records, one broken on purpose
+- [examples/](examples/): seven records, one broken on purpose
 - [defs/](defs/): the grant definition
 - `scifx/schemas/`: the JSON Schemas
 

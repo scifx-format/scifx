@@ -1,0 +1,15 @@
+#usda 1.0
+(
+    defaultPrim = "Door"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+
+def Cube "Door"
+{
+    float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+    double size = 1
+    double3 xformOp:translate = (0.413, 1.05, 0.02)
+    float3 xformOp:scale = (0.826, 2.1, 0.04)
+    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+}
