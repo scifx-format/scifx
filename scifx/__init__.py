@@ -5,7 +5,7 @@ A small toolkit for writing and checking records about physical things.
 Nothing here requires a server, an account, or anything of ours to keep
 existing.
 """
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .validate import (                                    # noqa: F401
     Finding, validate_path, validate_record, validate_definition,

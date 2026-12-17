@@ -4,6 +4,19 @@ Every change to the format and to the `scifx` package is listed here. The format
 version (`"scifx": "0.1"` in a record) and the package version (`scifx 0.1.0`) are
 named separately where they differ.
 
+## 0.1.1
+
+Package 0.1.1. The format is still 0.1: no schema change, and nothing `scifx check`
+accepts or refuses has changed. Docs and examples only.
+
+- [examples/06-a-bicycle.scifx](examples/06-a-bicycle.scifx): a used bicycle with its
+  repair receipt and its history as a ledger of relations. Facts of all four kinds and
+  one absent fact. The examples are now six records, one broken on purpose.
+- [docs/TOUR.md](docs/TOUR.md): a five-minute tour for developers, linked from the
+  README.
+- Tests: the bicycle passes, its two files match their fingerprints, and its ledger's
+  links hold.
+
 ## 0.1.0
 
 The first release: format 0.1 (draft) and the `scifx` checker 0.1.0.

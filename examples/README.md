@@ -1,10 +1,10 @@
 # Examples
 
-Five records you can read, run and break. Everything here is a fictional
+Six records you can read, run and break. Everything here is a fictional
 specimen: no real address, no real person, no real serial number.
 
 ```
-scifx check examples/          # four pass, one fails on purpose
+scifx check examples/          # five pass, one fails on purpose
 scifx show  examples/02-a-thing.scifx
 ```
 
@@ -43,6 +43,34 @@ caught and fix them one at a time:
   a field that claims to be a fingerprint
 - `scifx://has space/in-authority`: a malformed identifier (an authority is
   32 characters derived from a key, and never contains a space)
+
+**`06-a-bicycle.scifx`**: a used touring bicycle, bought, serviced, crashed,
+repaired and sold on. Nothing in the format is about homes; a bicycle needs
+the same things a door does. The frame number is `witnessed` off the frame. The
+model year is the seller's word, so it is `declared`. The weight is `measured`
+and says what weighed it. The wheel circumference is `derived`: it names the
+rule and, in `from`, the fact it was worked out from (the tyre size, written as
+the bike's id with `#tyre_size`). When it was first sold is absent, with a reason.
+
+Two files sit next to it, each pointed at by a reference with a path and a
+fingerprint (`hash_of: bytes`): `bike-service-receipt.txt`, the repair receipt
+after the fall, and `bike-history.ndjson`, its history. The history is the
+format's ledger (SPEC section 8): one line per entry, each carrying the hash of
+the line before. 0.1 defines two kinds of ledger entry, `edge.set` and
+`edge.ended`, for relations between things (SPEC section 7), so the whole story
+is told in relations: `owned_by` for buying and selling, `held_by` for the
+days at the shop, `replaces` for the new chain, brake pads and wheel. The
+reason for each is in `why`. The parts, the shop and both owners have ids but
+no records of their own here. 0.1 has no entry for an event that is not a
+relation (a crash, say), so the fall is only told in the `why` of the wheel
+that replaced the bent one.
+
+The record goes with the bicycle when it is sold. Check the two files with
+`sha256sum` (or `Get-FileHash`) as for 04, and the ledger's links with:
+
+```
+python -c "import scifx; print(scifx.ledger.verify('examples/bike-history.ndjson'))"
+```
 
 ## Whose ids these are
 

@@ -8,6 +8,8 @@ by path and fingerprint (`sha256:...`) rather than copied in.
 This repository holds the format's description, its JSON Schemas, and `scifx`, a
 Python checker.
 
+New here? Take the [five-minute tour](docs/TOUR.md).
+
 ## The smallest record
 
 ```json
@@ -79,7 +81,7 @@ better ideas are welcome in [Discussions](https://github.com/scifx-format/scifx/
 
 - [docs/SPEC.md](docs/SPEC.md): the format, section by section
 - [docs/GUARANTEES.md](docs/GUARANTEES.md): what the format commits never to do
-- [examples/](examples/): five records, one broken on purpose
+- [examples/](examples/): six records, one broken on purpose
 - [defs/](defs/): the grant definition
 - `scifx/schemas/`: the JSON Schemas
 

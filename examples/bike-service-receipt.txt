@@ -1,0 +1,19 @@
+Example Cycle Works (fictional)
+Workshop receipt no. 0612
+
+Date in:   2025-06-09
+Date out:  2025-06-13
+
+Bicycle:   touring bicycle, frame number EXAMPLE-0417
+Record:    scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/t9vm3x5r
+
+Work done after a fall:
+  Front wheel buckled: replaced with a new wheel.           85.00
+  Handlebar checked for cracks: none found.                  0.00
+  Brakes re-centred.                                         10.00
+
+Total (EUR)                                                  95.00
+
+Fictional specimen. This file sits next to
+examples/06-a-bicycle.scifx, which holds its sha256 fingerprint.
+Change one character here and the fingerprint no longer matches.

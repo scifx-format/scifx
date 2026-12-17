@@ -34,9 +34,33 @@ def ex(name):
 
 class Examples(unittest.TestCase):
     def test_good_examples_are_clean(self):
-        for n in ("01-smallest", "02-a-thing", "03-a-document", "04-its-files"):
+        for n in ("01-smallest", "02-a-thing", "03-a-document", "04-its-files",
+                  "06-a-bicycle"):
             with self.subTest(n):
                 self.assertEqual(scifx.validate_path(ex(n + ".scifx")), [])
+
+    def test_bicycle_files_match_their_fingerprints(self):
+        from scifx.hashes import fingerprint_bytes
+        with open(ex("06-a-bicycle.scifx"), encoding="utf-8") as fh:
+            bike = json.load(fh)
+        self.assertEqual(scifx.check_seal(bike)[0], "ok")
+        for word, slot in (("description", "repair_receipt"), ("history", "ledger")):
+            r = bike[word][slot]
+            with self.subTest(slot), open(ex(r["at"]), "rb") as fh:
+                self.assertEqual(r["hash_of"], "bytes")
+                self.assertEqual(fingerprint_bytes(fh.read()), r["hash"])
+
+    def test_bicycle_history_is_a_good_ledger(self):
+        path = ex("bike-history.ndjson")
+        v = ledger.verify(path)
+        self.assertTrue(v["ok"], v)
+        self.assertEqual(v["entries"], 10)
+        edges = rel.fold(ledger.read(path))
+        for e in edges.values():
+            self.assertEqual(rel.problems(e), [])
+        owners = [e["to"] for e in edges.values()
+                  if e["rel"] == "owned_by" and rel.is_active(e)]
+        self.assertEqual(owners, ["scifx://%s/h5pw2m8c" % A])   # sold on
 
     def test_broken_example_is_caught(self):
         f = scifx.validate_path(ex("05-broken-on-purpose.scifx"))
