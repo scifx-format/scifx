@@ -12,6 +12,10 @@ Do not open a public issue for a security problem.
 Include the version of `scifx`, what you did, what you expected, and what happened.
 A small file or command that shows it helps most.
 
+Please reproduce the problem yourself before you report it and, where you can,
+include a proposed fix. Unverified output from an automated or AI tool, sent without
+reproducing it, may be closed without further action.
+
 ## What counts
 
 - Problems in the checker: `scifx check` passing a record it should refuse, or
