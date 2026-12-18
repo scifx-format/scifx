@@ -74,13 +74,13 @@
     "ledger": {
       "ref": "scifx:/r7sv8p7r",
       "at": "door/door-history.ndjson",
-      "hash": "sha256:3e35a6c6b7925a7beb7efa601c33b208e734ac5a9ed52bae2466fac33d790258",
+      "hash": "sha256:297101c86f0a9d86382245e299e2c29b5a30511c7bdda1eb694c13754b9ec61b",
       "hash_of": "bytes",
       "kind": "witnessed"
     }
   },
   "seal": {
-    "hash": "sha256:00d29498e17584827c7c84b67802e584eca47faa38d8eabe47794f7419da55f6",
-    "at": "2026-12-18T18:19:49Z"
+    "hash": "sha256:f70760f720cb45b4df716490ab76a49b331a181cb51e86f85725bdc319d0ca8b",
+    "at": "2026-12-18T19:56:57Z"
   }
 }

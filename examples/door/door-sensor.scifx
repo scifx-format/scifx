@@ -1,0 +1,30 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/p6hz9v3q",
+  "name": "Door contact sensor",
+  "kind": "example",
+  "identity": {
+    "ha_entity": {
+      "value": "binary_sensor.hall_door",
+      "kind": "declared",
+      "by": "the household's Home Assistant",
+      "note": "the entity id Home Assistant gives this sensor. Made up, like the sensor. Someone can rename it in Home Assistant; the id above does not change."
+    }
+  },
+  "description": {
+    "make": {
+      "value": "Example Sensors",
+      "kind": "declared",
+      "note": "made up for this example."
+    },
+    "model": {
+      "value": "DC-10",
+      "kind": "declared",
+      "note": "made up for this example."
+    }
+  },
+  "seal": {
+    "hash": "sha256:7ff9e80d8a5c54603706b76eea26b7214b0834699d7fc5cfa83966f4f33cde55",
+    "at": "2026-12-18T19:56:56Z"
+  }
+}

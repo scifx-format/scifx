@@ -1,0 +1,30 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/g9cb8s4a",
+  "name": "Smart lock",
+  "kind": "example",
+  "identity": {
+    "ha_entity": {
+      "value": "lock.hall_door",
+      "kind": "declared",
+      "by": "the household's Home Assistant",
+      "note": "the entity id Home Assistant gives this lock. Made up, like the lock. Someone can rename it in Home Assistant; the id above does not change."
+    }
+  },
+  "description": {
+    "make": {
+      "value": "Example Locks",
+      "kind": "declared",
+      "note": "made up for this example."
+    },
+    "model": {
+      "value": "EL-200",
+      "kind": "declared",
+      "note": "made up for this example."
+    }
+  },
+  "seal": {
+    "hash": "sha256:18311fb95603059ebd11db9404ac99bc27e43295558f9e990bdd596fef1415c9",
+    "at": "2026-12-18T19:56:56Z"
+  }
+}

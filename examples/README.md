@@ -5,7 +5,7 @@ built to. Everything here is a fictional
 specimen: no real address, no real person, no real serial number.
 
 ```
-scifx check  examples/                    # eight pass, one fails on purpose
+scifx check  examples/                    # ten pass, one fails on purpose
 scifx show   examples/02-a-thing.scifx
 scifx verify examples/07-a-door.scifx     # opens its files: five ok, one CHANGED
 ```
@@ -103,16 +103,27 @@ record to mark a file stale, and a projection cannot say how it was made; here t
 record says it once, in `shape`. The fingerprint is how you find out.
 
 Its history is a ledger like the bicycle's: `door/door-history.ndjson`, pointed at
-from `history` by path and fingerprint, ten entries, all relations. It was
-designed in 2021 and made in 2022; 0.1 has no relation for either, so both are
-`other`, with `says` ("was designed by", "was made by"). A lock was fitted
-(`part_of`), and in 2023 the door was hung in a house (`in`) and owned
-(`owned_by`). In 2025 the lock was replaced: the old lock's `part_of` is ended, not
-deleted, and the new lock `replaces` it. In 2026 the house was sold: the first
-`owned_by` is ended and a new one set. The architect, the maker, both locks, the
-house and both owners have ids but no records here, and like the door they are
-made up. `scifx verify` checks the file's
-fingerprint, and `scifx.ledger.verify('examples/door/door-history.ndjson')` its links.
+from `history` by path and fingerprint, fifteen entries, all relations, in time
+order. It was designed in 2021 and made in 2022; 0.1 has no relation for either,
+so both are `other`, with `says` ("was designed by", "was made by"). Its frame was
+made with it (`part_of`), and a key lock was fitted (`part_of`). In 2023 the door
+was hung in a house (`in`) and owned (`owned_by`). In 2024 it was renovated: the
+frame was rotten at the bottom, so the old frame's `part_of` is ended, not deleted,
+a new frame `replaces` it, and the new frame is `part_of` the door. In 2025 the key
+lock was replaced by a smart lock the same way, and a contact sensor was fitted
+that `observes` the door. In 2026 the house was sold: the first `owned_by` is ended
+and a new one set.
+
+The smart lock and the sensor are Home Assistant devices, and each has a small
+sealed record of its own next to the ledger: `door/smart-lock.scifx` and
+`door/door-sensor.scifx`. The ledger names them by id. Each record holds a made-up
+make and model, and, under `identity`, the entity id Home Assistant gives it
+(`lock.hall_door`, `binary_sensor.hall_door`) as a `declared` fact. That is an
+ordinary fact: 0.1 has no member for binding a thing to another system's
+entity. The architect, the maker, both frames, the key lock, the house and both
+owners have ids but no records here, and like the door they are made up.
+`scifx verify` checks the file's fingerprint, and
+`scifx.ledger.verify('examples/door/door-history.ndjson')` its links.
 
 **`08-a-green-door.scifx`**: a second door, built from the door's blueprint; it
 says only what it changed. It is its own thing, with its own id. Its `def` names

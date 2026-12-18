@@ -62,11 +62,14 @@ ok    06-a-bicycle.scifx
 ok    07-a-door.scifx
 ok    08-a-green-door.scifx
 ok    defs/door.interior@1.0.0.scifx
+ok    door/door-sensor.scifx
+ok    door/smart-lock.scifx
 
-9 file(s) · 8 clean · 3 error(s) · 1 warning(s)
+11 file(s) · 10 clean · 3 error(s) · 1 warning(s)
 ```
 
-Eight pass, one of them the blueprint that 07 and 08 are built to. `05` is broken on purpose, so the command exits with 1. `check` tests
+Ten pass: one of them is the blueprint that 07 and 08 are built to, and two are the
+smart lock and the sensor in 07's history. `05` is broken on purpose, so the command exits with 1. `check` tests
 shape: the schema, and the rules a schema cannot express. It cannot tell you whether
 a record is true.
 
@@ -219,7 +222,9 @@ shape, a plain slab, is `derived` from the three sizes by `examples/door/make_do
 which reads the record and writes the three files. It gives all three the same
 made-up oak colour; the colour is not a fact in the record. The record lists each
 file under `projections`, by path and fingerprint. Its history, a ledger like the
-bicycle's, is one more file: `door/door-history.ndjson`.
+bicycle's, is one more file: `door/door-history.ndjson`. It tells, in relations, how
+the door was made, hung, renovated with a new frame, given a smart lock and a
+contact sensor, and sold.
 
 Check every file the record points at:
 

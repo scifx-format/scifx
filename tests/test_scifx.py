@@ -36,7 +36,7 @@ class Examples(unittest.TestCase):
     def test_good_examples_are_clean(self):
         for n in ("01-smallest", "02-a-thing", "03-a-document", "04-its-files",
                   "06-a-bicycle", "07-a-door", "08-a-green-door",
-                  "defs/door.interior@1.0.0"):
+                  "defs/door.interior@1.0.0", "door/smart-lock", "door/door-sensor"):
             with self.subTest(n):
                 self.assertEqual(scifx.validate_path(ex(n + ".scifx")), [])
 
@@ -88,26 +88,44 @@ class Examples(unittest.TestCase):
             self.assertEqual((r["hash_of"], fingerprint_bytes(fh.read())), ("bytes", r["hash"]))
         v = ledger.verify(path)
         self.assertTrue(v["ok"], v)
-        self.assertEqual(v["entries"], 10)
+        self.assertEqual(v["entries"], 15)
         entries = ledger.read(path)
         self.assertEqual({e["type"] for e in entries}, {"edge.set", "edge.ended"})
+        stamps = [e["recorded_at"] for e in entries]
+        self.assertEqual(stamps, sorted(stamps))                      # told in time order
         edges = rel.fold(entries)
         for e in edges.values():
             self.assertEqual(rel.problems(e), [])
         d = door["id"]
         lock1, lock2 = "scifx://%s/w2vr9a2w" % A, "scifx://%s/g9cb8s4a" % A
+        frame1, frame2 = "scifx://%s/k4rd7w2m" % A, "scifx://%s/t8mc3x6b" % A
+        sensor = "scifx://%s/p6hz9v3q" % A
         active = [(e["rel"], e["from"], e["to"]) for e in edges.values() if rel.is_active(e)]
         ended = [(e["rel"], e["from"], e["to"]) for e in edges.values() if not rel.is_active(e)]
-        # the old lock's edge is ended, and kept; the new lock replaces it
-        self.assertEqual(ended, [("part_of", lock1, d),
+        # the old frame's and the old lock's edges are ended, and kept; each is replaced
+        self.assertEqual(ended, [("part_of", frame1, d), ("part_of", lock1, d),
                                  ("owned_by", d, "scifx://%s/y7fe4z6h" % A)])
+        self.assertIn(("replaces", frame2, frame1), active)
+        self.assertIn(("part_of", frame2, d), active)
         self.assertIn(("replaces", lock2, lock1), active)
         self.assertIn(("part_of", lock2, d), active)
+        self.assertEqual([t for t in active if t[0] == "observes"], [("observes", sensor, d)])
+        self.assertEqual(rel.VOCAB["observes"]["inverse"], "observed_by")
         self.assertIn(("in", d, "scifx://%s/a6qk9m6y" % A), active)
+        self.assertEqual(sorted(f for r_, f, to in active if r_ == "part_of"), [lock2, frame2])
         owners = [to for r_, f, to in active if r_ == "owned_by"]
         self.assertEqual(owners, ["scifx://%s/n8xt8x4f" % A])        # sold on
         self.assertEqual([e["says"] for e in edges.values() if e["rel"] == "other"],
                          ["was designed by", "was made by"])
+        # the smart lock and the sensor have small sealed records of their own
+        for name, thing, entity in (("smart-lock", lock2, "lock.hall_door"),
+                                    ("door-sensor", sensor, "binary_sensor.hall_door")):
+            with self.subTest(name), open(ex("door/%s.scifx" % name), encoding="utf-8") as fh:
+                r = json.load(fh)
+                self.assertEqual(scifx.check_seal(r)[0], "ok")
+                self.assertEqual(r["id"], thing)
+                self.assertEqual(r["identity"]["ha_entity"],
+                                 dict(r["identity"]["ha_entity"], value=entity, kind="declared"))
 
     def test_green_door_is_built_from_the_blueprint(self):
         from scifx.hashes import fingerprint

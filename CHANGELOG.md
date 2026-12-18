@@ -61,22 +61,31 @@ a record holding `NaN` or `Infinity`, which are not JSON.
   small script that wrote them from the record's numbers. Each file carries a plain
   oak colour in its own format's way: a glTF material, a USD `displayColor` and
   UsdPreviewSurface material, an IFC surface style. One older file no longer matches
-  its fingerprint, on purpose. Its history is a ledger of ten relations
-  (`examples/door/door-history.ndjson`): designed, made, a lock fitted, hung in a
-  house, the lock replaced (the old lock's edge ended, not deleted), sold.
+  its fingerprint, on purpose. Its history is a ledger of fifteen entries, all
+  relations (`examples/door/door-history.ndjson`): designed, made with its frame, a
+  key lock fitted, hung in a house, renovated with a new frame that `replaces` the
+  old one, the key lock replaced by a smart lock (each old part's edge ended, not
+  deleted), a contact sensor that `observes` the door, sold. The smart lock and the
+  sensor have small sealed records of their own (`examples/door/smart-lock.scifx`,
+  `examples/door/door-sensor.scifx`), each with its Home Assistant entity id as a
+  `declared` fact.
 - [examples/08-a-green-door.scifx](examples/08-a-green-door.scifx): a second door
   built from the first one's blueprint, a definition both name in `def`
   ([examples/defs/door.interior@1.0.0.scifx](examples/defs/door.interior@1.0.0.scifx)).
   Its description is one reference to the blueprint's, by fingerprint, with two
   `overrides`: a narrower width and green paint. The examples are now eight
-  records, one broken on purpose, and the blueprint.
+  records, one broken on purpose, the blueprint, and the door's smart lock and
+  sensor.
 - [docs/TOUR.md](docs/TOUR.md): a five-minute tour for developers, linked from the
   README.
 - Tests: the bicycle passes, its two files match their fingerprints, and its ledger's
   links hold.
 - Tests: the door passes, its three current files match their fingerprints and the
   old one does not, and the script makes the same bytes again. Its history's links
-  hold, the old lock's edge is ended and kept, and the second owner is the only owner now.
+  hold and are in time order; the old frame's and the old lock's edges are ended and
+  kept, and each is replaced; the sensor `observes` the door; the smart lock's and the
+  sensor's records are sealed and carry their entity ids; and the second owner is the
+  only owner now.
 - Tests: the green door and its blueprint pass; its `def` and its reference name the
   blueprint, whose fingerprint matches; it overrides the width and the finish and
   nothing else.
