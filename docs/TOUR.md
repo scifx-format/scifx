@@ -214,8 +214,9 @@ how 6 fact(s) are known
 
 The height and width are `declared`, and made up. The thickness is `measured`. The
 shape, a plain slab, is `derived` from the three sizes by `examples/door/make_door.py`,
-which reads the record and writes the three files. The record lists each file under
-`projections`, by path and fingerprint.
+which reads the record and writes the three files. It gives all three the same
+made-up oak colour; the colour is not a fact in the record. The record lists each
+file under `projections`, by path and fingerprint.
 
 Check every file the record points at:
 
@@ -230,8 +231,8 @@ ok       door/door.gltf
 ok       door/door.usda
 ok       door/door.ifc
 CHANGED  door/door-old.usda
-           recorded  sha256:accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c
-           on disk   sha256:e06f86e92460283869f0dd3a0573b95fdddcb65fdbd238779f7c03e5ebd3439d
+           recorded  sha256:62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e
+           on disk   sha256:2f8306049e8e7ad382fa67f3f588baa685494ab793a3ab0362784bb772a7440d
 
 5 file(s) · 4 ok · 1 changed · 0 missing
 ```
@@ -253,10 +254,10 @@ python -c "import json; p = json.load(open('examples/07-a-door.scifx', encoding=
 ```
 
 ```
-0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  examples/door/door.gltf
-44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  examples/door/door.usda
-e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  examples/door/door.ifc
-accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c  examples/door/door-old.usda
+e4d4beb90975f200c367f613b081d407f14923b9d962e4c74962989d33e0e038  examples/door/door.gltf
+62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e  examples/door/door.usda
+345fa93d511a47556822a6c978fb88a37e6dcf5cda041e48cb95c283eae8b62f  examples/door/door.ifc
+62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e  examples/door/door-old.usda
 ```
 
 Now hash the files. Linux: `sha256sum examples/door/door*.*`. macOS:
@@ -267,10 +268,10 @@ foreach ($f in 'door.gltf','door.usda','door.ifc','door-old.usda') { (Get-FileHa
 ```
 
 ```
-0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  examples/door/door.gltf
-44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  examples/door/door.usda
-e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  examples/door/door.ifc
-e06f86e92460283869f0dd3a0573b95fdddcb65fdbd238779f7c03e5ebd3439d  examples/door/door-old.usda
+e4d4beb90975f200c367f613b081d407f14923b9d962e4c74962989d33e0e038  examples/door/door.gltf
+62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e  examples/door/door.usda
+345fa93d511a47556822a6c978fb88a37e6dcf5cda041e48cb95c283eae8b62f  examples/door/door.ifc
+2f8306049e8e7ad382fa67f3f588baa685494ab793a3ab0362784bb772a7440d  examples/door/door-old.usda
 ```
 
 The same answer: three match, `door-old.usda` does not.
@@ -282,9 +283,9 @@ python examples/door/make_door.py
 ```
 
 ```
-sha256:0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a  door.gltf
-sha256:44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9  door.usda
-sha256:e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3  door.ifc
+sha256:e4d4beb90975f200c367f613b081d407f14923b9d962e4c74962989d33e0e038  door.gltf
+sha256:62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e  door.usda
+sha256:345fa93d511a47556822a6c978fb88a37e6dcf5cda041e48cb95c283eae8b62f  door.ifc
 ```
 
 Same bytes, same fingerprints.

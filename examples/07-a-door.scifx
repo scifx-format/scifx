@@ -43,7 +43,7 @@
     "generator": {
       "ref": "scifx:/r8mf3c6v",
       "at": "door/make_door.py",
-      "hash": "sha256:5cbfbbcd2f534b49b02da9b64ba7e8697a1175849225c5356e0c59a3aacc2b54",
+      "hash": "sha256:aeb93646e3346e9539719340609633c05462c520f3712ff526d3664d4748dc2a",
       "hash_of": "bytes",
       "kind": "witnessed"
     },
@@ -51,27 +51,27 @@
       "gltf": {
         "path": "door/door.gltf",
         "status": "built",
-        "hash": "sha256:0c9749bd10b5ff1a808f4068996ea3f2f99d7165609f04d05ff5e1b71792749a"
+        "hash": "sha256:e4d4beb90975f200c367f613b081d407f14923b9d962e4c74962989d33e0e038"
       },
       "usd": {
         "path": "door/door.usda",
         "status": "built",
-        "hash": "sha256:44102e37dee3c9bbe78e6f3c4caa66b6f9a8615b37fc64a00f3d57041202c8a9"
+        "hash": "sha256:62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e"
       },
       "ifc": {
         "path": "door/door.ifc",
         "status": "built",
-        "hash": "sha256:e4328fd9f6c0a974fa9459308a2033e7f2fc76ac9868b18764559049d6d48fe3"
+        "hash": "sha256:345fa93d511a47556822a6c978fb88a37e6dcf5cda041e48cb95c283eae8b62f"
       },
       "usd_old": {
         "path": "door/door-old.usda",
         "status": "built",
-        "hash": "sha256:accbd7024d66a46e9c66f9294cabbca8ef6dc7387b28f60fdfca61e327bea93c"
+        "hash": "sha256:62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e"
       }
     }
   },
   "seal": {
-    "hash": "sha256:cda1c5dae2e87f2d3241e5e7b7742384e64a57e31a93f1606667cec2ef23f644",
-    "at": "2026-12-17T22:37:01Z"
+    "hash": "sha256:eed2fa02456ba452c163bc79dc69b81836a0c5da71c49cf2f915383265ef0324",
+    "at": "2026-12-18T00:31:46Z"
   }
 }

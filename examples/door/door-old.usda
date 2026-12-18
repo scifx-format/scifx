@@ -1,15 +1,47 @@
 #usda 1.0
 (
     defaultPrim = "Door"
+    doc = "An example door: a plain slab. Written by make_door.py from the record."
     metersPerUnit = 1
     upAxis = "Y"
+    customLayerData = {
+        string scifx = "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t"
+    }
 )
 
-def Cube "Door"
+def Xform "Door" (
+    kind = "component"
+)
 {
-    float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
-    double size = 1
-    double3 xformOp:translate = (0.413, 1.05, 0.02)
-    float3 xformOp:scale = (0.826, 2.1, 0.04)
-    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    def Mesh "Slab" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(0, 0, 0), (0.826, 2.1, 0.04)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 1, 4, 7, 2, 5, 0, 3, 6, 3, 2, 7, 6, 5, 4, 1, 0]
+        rel material:binding = </Door/Materials/Oak>
+        point3f[] points = [(0, 0, 0.04), (0.826, 0, 0.04), (0.826, 2.1, 0.04), (0, 2.1, 0.04), (0.826, 0, 0), (0, 0, 0), (0, 2.1, 0), (0.826, 2.1, 0)]
+        color3f[] primvars:displayColor = [(0.4342, 0.1946, 0.0685)] (
+            interpolation = "constant"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "Materials"
+    {
+        def Material "Oak"
+        {
+            token outputs:surface.connect = </Door/Materials/Oak/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.4342, 0.1946, 0.0685)
+                float inputs:metallic = 0
+                float inputs:roughness = 0.7
+                token outputs:surface
+            }
+        }
+    }
 }

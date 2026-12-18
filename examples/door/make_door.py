@@ -5,7 +5,9 @@
 
 Reads width_mm, height_mm and thickness_mm from ../07-a-door.scifx and writes
 door.gltf, door.usda and door.ifc next to this script: the same plain slab, a box
-of width x height x thickness, in metres. Standard library only. The output is
+of width x height x thickness, in metres, in a plain mid-oak colour (sRGB #B07A4A).
+The colour is made up for this example and is not a fact in the record; each file
+carries it in that format's own simplest way. Standard library only. The output is
 the same bytes every time, so the fingerprints in the record can be checked by
 running it again.
 
@@ -21,6 +23,19 @@ import struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECORD = os.path.join(HERE, os.pardir, "07-a-door.scifx")
 GENERATOR = "scifx example (make_door.py)"
+
+# A plain mid-oak, sRGB #B07A4A. glTF and USD take linear values, IFC takes the
+# sRGB ones. Rounded to four places, so the text is the same every time.
+OAK_SRGB = (0xB0, 0x7A, 0x4A)
+ROUGHNESS = 0.7
+
+
+def _linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+OAK = tuple(round(c / 255, 4) for c in OAK_SRGB)             # sRGB, 0 to 1
+OAK_LINEAR = tuple(round(_linear(c / 255), 4) for c in OAK_SRGB)
 
 
 def read_record():
@@ -77,7 +92,11 @@ def gltf(scifx_id, w, h, t):
         "scenes": [{"nodes": [0]}],
         "nodes": [{"name": "Door", "mesh": 0}],
         "meshes": [{"name": "Slab", "primitives": [
-            {"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "mode": 4}]}],
+            {"attributes": {"POSITION": 0, "NORMAL": 1}, "indices": 2, "material": 0,
+             "mode": 4}]}],
+        "materials": [{"name": "Oak", "pbrMetallicRoughness": {
+            "baseColorFactor": list(OAK_LINEAR) + [1.0],
+            "metallicFactor": 0.0, "roughnessFactor": ROUGHNESS}}],
         "accessors": [
             {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3",
              "min": lo, "max": hi},
@@ -121,19 +140,43 @@ def Xform "Door" (
     kind = "component"
 )
 {
-    def Mesh "Slab"
+    def Mesh "Slab" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
     {
         float3[] extent = [%s, %s]
         int[] faceVertexCounts = [%s]
         int[] faceVertexIndices = [%s]
+        rel material:binding = </Door/Materials/Oak>
         point3f[] points = [%s]
+        color3f[] primvars:displayColor = [%s] (
+            interpolation = "constant"
+        )
         uniform token subdivisionScheme = "none"
+    }
+
+    def Scope "Materials"
+    {
+        def Material "Oak"
+        {
+            token outputs:surface.connect = </Door/Materials/Oak/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = %s
+                float inputs:metallic = 0
+                float inputs:roughness = %s
+                token outputs:surface
+            }
+        }
     }
 }
 """ % (scifx_id, vec((0, 0, 0)), vec((w, h, t)),
        ", ".join("4" for _ in range(6)),
        ", ".join(str(k) for k in indices),
-       ", ".join(vec(v) for v in points))
+       ", ".join(vec(v) for v in points),
+       vec(OAK_LINEAR), vec(OAK_LINEAR), num(ROUGHNESS))
 
 
 # ---------------------------------------------------------------- IFC4
@@ -191,6 +234,11 @@ def ifc(scifx_id, w, h, t):
         "#37=IFCDOOR('%s',$,'Interior door','scifx record: %s',$,#36,#35,$,%s,%s,.DOOR.,$,$);"
         % (g("door"), scifx_id, real(h), real(w)),
         "#38=IFCRELCONTAINEDINSPATIALSTRUCTURE('%s',$,$,$,(#37),#24);" % g("storey-door"),
+        # the colour, on the body's solid
+        "#40=IFCCOLOURRGB($,%s,%s,%s);" % tuple(real(c) for c in OAK),
+        "#41=IFCSURFACESTYLESHADING(#40,0.);",
+        "#42=IFCSURFACESTYLE('Oak',.BOTH.,(#41));",
+        "#43=IFCSTYLEDITEM(#33,(#42),$);",
     ]
     return "\n".join([
         "ISO-10303-21;",

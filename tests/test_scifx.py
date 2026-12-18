@@ -115,6 +115,11 @@ class Examples(unittest.TestCase):
             self.assertEqual(max(xyz[k::3]), pos["max"][k])
         # the box is the record's size, in metres (float32)
         self.assertEqual([round(x, 6) for x in pos["max"]], [0.826, 2.04, 0.04])
+        # one plain oak material, on the slab
+        prim = g["meshes"][0]["primitives"][0]
+        pbr = g["materials"][prim["material"]]["pbrMetallicRoughness"]
+        self.assertEqual(pbr["baseColorFactor"], [0.4342, 0.1946, 0.0685, 1.0])
+        self.assertEqual((pbr["metallicFactor"], pbr["roughnessFactor"]), (0.0, 0.7))
 
     def test_broken_example_is_caught(self):
         f = scifx.validate_path(ex("05-broken-on-purpose.scifx"))

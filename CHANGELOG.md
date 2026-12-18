@@ -58,8 +58,10 @@ a record holding `NaN` or `Infinity`, which are not JSON.
   one absent fact.
 - [examples/07-a-door.scifx](examples/07-a-door.scifx): an interior door and three files
   of it, in glTF, USD and IFC, listed as projections by path and fingerprint, with the
-  small script that wrote them from the record's numbers. One older file no
-  longer matches its fingerprint, on purpose. The examples are now seven records, one
+  small script that wrote them from the record's numbers. Each file carries a plain
+  oak colour in its own format's way: a glTF material, a USD `displayColor` and
+  UsdPreviewSurface material, an IFC surface style. One older file no longer matches
+  its fingerprint, on purpose. The examples are now seven records, one
   broken on purpose.
 - [docs/TOUR.md](docs/TOUR.md): a five-minute tour for developers, linked from the
   README.

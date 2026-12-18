@@ -82,7 +82,8 @@ from the three sizes.
 
 The folder `door/` holds the same door three times: `door.gltf` (glTF 2.0),
 `door.usda` (USD) and `door.ifc` (IFC4). Each is a box of the door's size, in
-metres. `door/make_door.py` wrote all three from the record's numbers. Run it
+metres, in the same plain oak colour, set the simplest way each format has. The
+colour is made up, and is not a fact in the record. `door/make_door.py` wrote all three from the record's numbers. Run it
 again and you get the same bytes. The record points at the script by path and
 fingerprint, and lists each file under `projections`, with its fingerprint.
 
@@ -90,8 +91,8 @@ scifx does not replace glTF, USD or IFC, and does not read inside them. It is th
 record of the thing across all its files: which files exist, which are current,
 and how each was made.
 
-One of the four files is stale. `door-old.usda` is an older USD file. After it was
-recorded, somebody changed its height by hand, and nobody updated the record.
+One of the four files is stale. `door-old.usda` was the same file as `door.usda`
+when it was recorded. After that, somebody changed its height by hand, and nobody updated the record.
 `scifx verify examples/07-a-door.scifx` opens all five files the record points at:
 the script and three files are `ok`, `door-old.usda` is `CHANGED`. To check it by
 hand, hash them with `sha256sum examples/door/*` (or `Get-FileHash`) and compare. 0.1 has no way for a
