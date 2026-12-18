@@ -1,0 +1,32 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/door.interior@1.0.0",
+  "name": "Interior door, plain slab: the blueprint",
+  "kind": "definition",
+  "description": {
+    "height_mm": {
+      "value": 2040,
+      "kind": "declared",
+      "note": "the blueprint's size, made up for this example."
+    },
+    "width_mm": {
+      "value": 826,
+      "kind": "declared",
+      "note": "the blueprint's size, made up for this example."
+    },
+    "thickness_mm": {
+      "value": 40,
+      "kind": "declared",
+      "note": "the blueprint's size, made up for this example."
+    },
+    "finish": {
+      "value": "oak, a plain mid-oak colour, sRGB #B07A4A",
+      "kind": "declared",
+      "note": "made up for this example."
+    }
+  },
+  "seal": {
+    "hash": "sha256:0068506e3d4e718e8fe69682f8c25fac251e8496c82d3b8353e84eae549b69d3",
+    "at": "2026-12-18T18:17:09Z"
+  }
+}

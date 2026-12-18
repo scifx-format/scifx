@@ -35,7 +35,8 @@ def ex(name):
 class Examples(unittest.TestCase):
     def test_good_examples_are_clean(self):
         for n in ("01-smallest", "02-a-thing", "03-a-document", "04-its-files",
-                  "06-a-bicycle", "07-a-door"):
+                  "06-a-bicycle", "07-a-door", "08-a-green-door",
+                  "defs/door.interior@1.0.0"):
             with self.subTest(n):
                 self.assertEqual(scifx.validate_path(ex(n + ".scifx")), [])
 
@@ -76,6 +77,84 @@ class Examples(unittest.TestCase):
         g = door["description"]["generator"]
         with open(ex(g["at"]), "rb") as fh:
             self.assertEqual(fingerprint_bytes(fh.read()), g["hash"])
+
+    def test_door_history_is_a_good_ledger(self):
+        from scifx.hashes import fingerprint_bytes
+        with open(ex("07-a-door.scifx"), encoding="utf-8") as fh:
+            door = json.load(fh)
+        r = door["history"]["ledger"]
+        path = ex(r["at"])
+        with open(path, "rb") as fh:
+            self.assertEqual((r["hash_of"], fingerprint_bytes(fh.read())), ("bytes", r["hash"]))
+        v = ledger.verify(path)
+        self.assertTrue(v["ok"], v)
+        self.assertEqual(v["entries"], 10)
+        entries = ledger.read(path)
+        self.assertEqual({e["type"] for e in entries}, {"edge.set", "edge.ended"})
+        edges = rel.fold(entries)
+        for e in edges.values():
+            self.assertEqual(rel.problems(e), [])
+        d = door["id"]
+        lock1, lock2 = "scifx://%s/w2vr9a2w" % A, "scifx://%s/g9cb8s4a" % A
+        active = [(e["rel"], e["from"], e["to"]) for e in edges.values() if rel.is_active(e)]
+        ended = [(e["rel"], e["from"], e["to"]) for e in edges.values() if not rel.is_active(e)]
+        # the old lock's edge is ended, and kept; the new lock replaces it
+        self.assertEqual(ended, [("part_of", lock1, d),
+                                 ("owned_by", d, "scifx://%s/y7fe4z6h" % A)])
+        self.assertIn(("replaces", lock2, lock1), active)
+        self.assertIn(("part_of", lock2, d), active)
+        self.assertIn(("in", d, "scifx://%s/a6qk9m6y" % A), active)
+        owners = [to for r_, f, to in active if r_ == "owned_by"]
+        self.assertEqual(owners, ["scifx://%s/n8xt8x4f" % A])        # sold on
+        self.assertEqual([e["says"] for e in edges.values() if e["rel"] == "other"],
+                         ["was designed by", "was made by"])
+
+    def test_green_door_is_built_from_the_blueprint(self):
+        from scifx.hashes import fingerprint
+        with open(ex("08-a-green-door.scifx"), encoding="utf-8") as fh:
+            green = json.load(fh)
+        with open(ex("07-a-door.scifx"), encoding="utf-8") as fh:
+            door = json.load(fh)
+        bp_path = ex("defs/door.interior@1.0.0.scifx")
+        with open(bp_path, encoding="utf-8") as fh:
+            blueprint = json.load(fh)
+        self.assertEqual(scifx.check_seal(green)[0], "ok")
+        self.assertEqual(scifx.check_seal(blueprint)[0], "ok")
+        # its own thing, of the same authority, built to the definition 07 names
+        self.assertNotEqual(green["id"], door["id"])
+        self.assertEqual(scifx.parse(green["id"])[0], A)
+        self.assertEqual(green["def"], door["def"])
+        self.assertEqual(green["def"], blueprint["id"])
+        self.assertTrue(scifx.is_definition(green["def"]))
+        # it says nothing of its own but the reference: the whole description
+        self.assertEqual(sorted(green), ["def", "description", "id", "kind", "name",
+                                         "scifx", "seal"])
+        r = green["description"]
+        _, path, fragment = scifx.parse(r["ref"])
+        self.assertEqual(scifx.absolute("scifx:/" + path, A), blueprint["id"])
+        self.assertEqual(fragment, "description")
+        self.assertEqual(r["hash_of"], "canonical")
+        self.assertEqual(fingerprint(blueprint), r["hash"])
+        self.assertEqual(os.path.normpath(ex(r["at"])), os.path.normpath(bp_path))
+        # it overrides two facts, and nothing else
+        self.assertEqual(sorted(r["overrides"]), ["finish", "width_mm"])
+
+        def merge(base, top):                   # SPEC section 4.2
+            if not (isinstance(base, dict) and isinstance(top, dict)):
+                return top
+            out = dict(base)
+            for k, v in top.items():
+                out[k] = merge(base.get(k), v) if k in base else v
+            return out
+
+        made = merge(blueprint["description"], r["overrides"])
+        self.assertEqual(made["width_mm"], r["overrides"]["width_mm"])    # nothing leaks in
+        self.assertEqual(made["finish"], r["overrides"]["finish"])
+        self.assertEqual(made["width_mm"]["value"], 700)
+        self.assertTrue(made["finish"]["value"].startswith("green"))
+        for k in ("height_mm", "thickness_mm"):
+            self.assertEqual(made[k], blueprint["description"][k])        # inherited
+        self.assertEqual(sorted(made), ["finish", "height_mm", "thickness_mm", "width_mm"])
 
     def test_door_script_makes_the_same_bytes(self):
         import subprocess
@@ -167,13 +246,14 @@ class Verify(unittest.TestCase):
             ("ok", "door/door.usda"),
             ("ok", "door/door.ifc"),
             ("CHANGED", "door/door-old.usda"),
+            ("ok", "door/door-history.ndjson"),
         ])
         code, out = self.run_cli(ex("07-a-door.scifx"))
         self.assertEqual(code, 1)
         self.assertIn("seal     ok", out)
         self.assertIn("CHANGED  door/door-old.usda", out)
         self.assertIn("on disk   sha256:", out)
-        self.assertTrue(out.rstrip().endswith("5 file(s) \u00b7 4 ok \u00b7 1 changed \u00b7 0 missing"))
+        self.assertTrue(out.rstrip().endswith("6 file(s) \u00b7 5 ok \u00b7 1 changed \u00b7 0 missing"))
 
     def test_phone_and_bicycle_all_ok(self):
         self.assertEqual(self.states("04-its-files.scifx"),
@@ -183,6 +263,11 @@ class Verify(unittest.TestCase):
         for n in ("04-its-files.scifx", "06-a-bicycle.scifx"):
             with self.subTest(n):
                 self.assertEqual(self.run_cli(ex(n))[0], 0)
+
+    def test_green_door_its_blueprint_ok(self):
+        self.assertEqual(self.states("08-a-green-door.scifx"),
+                         [("ok", "defs/door.interior@1.0.0.scifx")])
+        self.assertEqual(self.run_cli(ex("08-a-green-door.scifx"))[0], 0)
 
     def test_nothing_to_verify(self):
         self.assertEqual(self.run_cli(ex("01-smallest.scifx"))[0], 2)

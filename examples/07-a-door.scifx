@@ -3,7 +3,7 @@
   "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t",
   "name": "Interior door",
   "kind": "example",
-  "def": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/assembly.door@1.0.0",
+  "def": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/door.interior@1.0.0",
   "identity": {
     "mark": {
       "value": "D07",
@@ -70,8 +70,17 @@
       }
     }
   },
+  "history": {
+    "ledger": {
+      "ref": "scifx:/r7sv8p7r",
+      "at": "door/door-history.ndjson",
+      "hash": "sha256:2867453d0b0602aa5d26a99d91b31d096b512c70a0711ec92f8e8c6f5e5e065a",
+      "hash_of": "bytes",
+      "kind": "witnessed"
+    }
+  },
   "seal": {
-    "hash": "sha256:eed2fa02456ba452c163bc79dc69b81836a0c5da71c49cf2f915383265ef0324",
-    "at": "2026-12-18T00:31:46Z"
+    "hash": "sha256:d75d6eb48fde323d1907ddfdbc22295424357da6b392c894410334503c620072",
+    "at": "2026-12-18T18:17:09Z"
   }
 }

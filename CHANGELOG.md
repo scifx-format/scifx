@@ -7,7 +7,7 @@ named separately where they differ.
 ## 0.1.1
 
 Package 0.1.1. The format is still 0.1: no schema change. One new command, plainer
-wording in the spec, and two examples. The one change to what `scifx check` refuses:
+wording in the spec, and three examples. The one change to what `scifx check` refuses:
 a record holding `NaN` or `Infinity`, which are not JSON.
 
 **New: `scifx verify <record>`**
@@ -21,8 +21,8 @@ a record holding `NaN` or `Infinity`, which are not JSON.
   absolute path, or a link out) is refused and named.
 - `hash_of: canonical` targets are hashed in canonical form. Standard library only;
   nothing goes to the network.
-- On `examples/07-a-door.scifx`: the script and three files `ok`, `door-old.usda`
-  `CHANGED`. In the README, the tour (the door step) and `examples/README.md`.
+- On `examples/07-a-door.scifx`: the script, three files and the history `ok`,
+  `door-old.usda` `CHANGED`. In the README, the tour (the door step) and `examples/README.md`.
 
 **Spec wording** ([docs/SPEC.md](docs/SPEC.md)). Corrections to description text
 (section 12); what the schemas accept is unchanged.
@@ -61,15 +61,26 @@ a record holding `NaN` or `Infinity`, which are not JSON.
   small script that wrote them from the record's numbers. Each file carries a plain
   oak colour in its own format's way: a glTF material, a USD `displayColor` and
   UsdPreviewSurface material, an IFC surface style. One older file no longer matches
-  its fingerprint, on purpose. The examples are now seven records, one
-  broken on purpose.
+  its fingerprint, on purpose. Its history is a ledger of ten relations
+  (`examples/door/door-history.ndjson`): designed, made, a lock fitted, hung in a
+  house, the lock replaced (the old lock's edge ended, not deleted), sold.
+- [examples/08-a-green-door.scifx](examples/08-a-green-door.scifx): a second door
+  built from the first one's blueprint, a definition both name in `def`
+  ([examples/defs/door.interior@1.0.0.scifx](examples/defs/door.interior@1.0.0.scifx)).
+  Its description is one reference to the blueprint's, by fingerprint, with two
+  `overrides`: a narrower width and green paint. The examples are now eight
+  records, one broken on purpose, and the blueprint.
 - [docs/TOUR.md](docs/TOUR.md): a five-minute tour for developers, linked from the
   README.
 - Tests: the bicycle passes, its two files match their fingerprints, and its ledger's
   links hold.
 - Tests: the door passes, its three current files match their fingerprints and the
-  old one does not, and the script makes the same bytes again.
-- Tests: `scifx verify` on 04, 06 and 07, changed, missing and canonical files,
+  old one does not, and the script makes the same bytes again. Its history's links
+  hold, the old lock's edge is ended and kept, and the second owner is the only owner now.
+- Tests: the green door and its blueprint pass; its `def` and its reference name the
+  blueprint, whose fingerprint matches; it overrides the width and the finish and
+  nothing else.
+- Tests: `scifx verify` on 04, 06, 07 and 08, changed, missing and canonical files,
   paths that leave the folder, a broken seal; `NaN` refused; output on an ASCII
   console.
 

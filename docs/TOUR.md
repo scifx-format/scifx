@@ -60,11 +60,13 @@ FAIL  05-broken-on-purpose.scifx
         warn  /description/weight_kg             a value with no `kind` -- how is it known?
 ok    06-a-bicycle.scifx
 ok    07-a-door.scifx
+ok    08-a-green-door.scifx
+ok    defs/door.interior@1.0.0.scifx
 
-7 file(s) · 6 clean · 3 error(s) · 1 warning(s)
+9 file(s) · 8 clean · 3 error(s) · 1 warning(s)
 ```
 
-Six pass. `05` is broken on purpose, so the command exits with 1. `check` tests
+Eight pass, one of them the blueprint that 07 and 08 are built to. `05` is broken on purpose, so the command exits with 1. `check` tests
 shape: the schema, and the rules a schema cannot express. It cannot tell you whether
 a record is true.
 
@@ -94,7 +96,7 @@ known, and the record says so, with a reason.
 
 Two files sit next to it: a repair receipt and the bike's history. The record
 points at each by path and fingerprint. [examples/README.md](../examples/README.md)
-walks through all seven records.
+walks through all eight records.
 
 ## 4. Change one fact
 
@@ -205,8 +207,8 @@ Interior door
 scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/w4kd8n2t
 scifx 0.1 · no profile
 
-how 6 fact(s) are known
-  witnessed    2  ##
+how 7 fact(s) are known
+  witnessed    3  ###
   measured     1  #
   derived      1  #
   declared     2  ##
@@ -216,7 +218,8 @@ The height and width are `declared`, and made up. The thickness is `measured`. T
 shape, a plain slab, is `derived` from the three sizes by `examples/door/make_door.py`,
 which reads the record and writes the three files. It gives all three the same
 made-up oak colour; the colour is not a fact in the record. The record lists each
-file under `projections`, by path and fingerprint.
+file under `projections`, by path and fingerprint. Its history, a ledger like the
+bicycle's, is one more file: `door/door-history.ndjson`.
 
 Check every file the record points at:
 
@@ -233,12 +236,13 @@ ok       door/door.ifc
 CHANGED  door/door-old.usda
            recorded  sha256:62dfe5b647577075ccfb0e87c8cc47bd10612c7bf42d021734688699d90c505e
            on disk   sha256:2f8306049e8e7ad382fa67f3f588baa685494ab793a3ab0362784bb772a7440d
+ok       door/door-history.ndjson
 
-5 file(s) · 4 ok · 1 changed · 0 missing
+6 file(s) · 5 ok · 1 changed · 0 missing
 ```
 
 The record still matches its seal, so the fingerprints in it are the ones that were
-recorded. The script and three files match. `door-old.usda` does not: somebody
+recorded. The script, three files and the history match. `door-old.usda` does not: somebody
 changed its height by hand after it was recorded, and nobody updated the record. The
 file is no longer the one the record describes. `verify` says that; it does not say
 what changed. 0.1 has no way for a record to mark a file stale, so the fingerprint is
@@ -329,4 +333,4 @@ The folder holds two private keys, unencrypted. Keep it out of git.
 - [README: what 0.1 does not do yet](../README.md#what-01-does-not-do-yet)
 - [docs/SPEC.md](SPEC.md): the format, section by section
 - [docs/GUARANTEES.md](GUARANTEES.md): what the format commits never to do
-- [examples/README.md](../examples/README.md): the seven examples, one by one
+- [examples/README.md](../examples/README.md): the eight examples, one by one

@@ -1,12 +1,13 @@
 # Examples
 
-Seven records you can read, run and break. Everything here is a fictional
+Eight records you can read, run and break, and the blueprint two of them are
+built to. Everything here is a fictional
 specimen: no real address, no real person, no real serial number.
 
 ```
-scifx check  examples/                    # six pass, one fails on purpose
+scifx check  examples/                    # eight pass, one fails on purpose
 scifx show   examples/02-a-thing.scifx
-scifx verify examples/07-a-door.scifx     # opens its files: four ok, one CHANGED
+scifx verify examples/07-a-door.scifx     # opens its files: five ok, one CHANGED
 ```
 
 ## The files, in the order to read them
@@ -75,7 +76,8 @@ The record goes with the bicycle when it is sold. Check the two files with
 python -c "import scifx; print(scifx.ledger.verify('examples/bike-history.ndjson'))"
 ```
 
-**`07-a-door.scifx`**: an interior door and its 3D files. Its height and width
+**`07-a-door.scifx`**: an interior door, its 3D files and its history. It is
+built to a blueprint, named in `def` (see 08). Its height and width
 are `declared`, and made up for this example. Its thickness is `measured`. The mark
 pencilled on its top edge is `witnessed`. Its shape, a plain slab, is `derived`
 from the three sizes.
@@ -83,7 +85,8 @@ from the three sizes.
 The folder `door/` holds the same door three times: `door.gltf` (glTF 2.0),
 `door.usda` (USD) and `door.ifc` (IFC4). Each is a box of the door's size, in
 metres, in the same plain oak colour, set the simplest way each format has. The
-colour is made up, and is not a fact in the record. `door/make_door.py` wrote all three from the record's numbers. Run it
+colour is made up, and is not a fact in the door's record (its blueprint declares
+an oak finish; see 08). `door/make_door.py` wrote all three from the record's numbers. Run it
 again and you get the same bytes. The record points at the script by path and
 fingerprint, and lists each file under `projections`, with its fingerprint.
 
@@ -93,11 +96,35 @@ and how each was made.
 
 One of the four files is stale. `door-old.usda` was the same file as `door.usda`
 when it was recorded. After that, somebody changed its height by hand, and nobody updated the record.
-`scifx verify examples/07-a-door.scifx` opens all five files the record points at:
-the script and three files are `ok`, `door-old.usda` is `CHANGED`. To check it by
+`scifx verify examples/07-a-door.scifx` opens all six files the record points at:
+the script, three 3D files and the history are `ok`, `door-old.usda` is `CHANGED`. To check it by
 hand, hash them with `sha256sum examples/door/*` (or `Get-FileHash`) and compare. 0.1 has no way for a
 record to mark a file stale, and a projection cannot say how it was made; here the
 record says it once, in `shape`. The fingerprint is how you find out.
+
+Its history is a ledger like the bicycle's: `door/door-history.ndjson`, pointed at
+from `history` by path and fingerprint, ten entries, all relations. It was
+designed in 2024 and made in 2025; 0.1 has no relation for either, so both are
+`other`, with `says` ("was designed by", "was made by"). A lock was fitted
+(`part_of`), and in 2026 the door was hung in a house (`in`) and owned
+(`owned_by`). In 2027 the lock was replaced: the old lock's `part_of` is ended, not
+deleted, and the new lock `replaces` it. Then the house was sold: the first
+`owned_by` is ended and a new one set. The architect, the maker, both locks, the
+house and both owners have ids but no records here. The dates run into 2027: the
+door, like everything else here, is made up. `scifx verify` checks the file's
+fingerprint, and `scifx.ledger.verify('examples/door/door-history.ndjson')` its links.
+
+**`08-a-green-door.scifx`**: a second door, built from the door's blueprint; it
+says only what it changed. It is its own thing, with its own id. Its `def` names
+the same definition as 07's, `defs/door.interior@1.0.0`, whose record is
+`defs/door.interior@1.0.0.scifx`: a plain slab, 826 by 2040 by 40 mm, oak, all
+`declared`. 08's whole `description` is one reference to the blueprint's
+description, by path and fingerprint (`hash_of: canonical`), with `overrides`:
+a width of 700 mm and green paint, both `declared`. Everything else, the height,
+the thickness, is the blueprint's. SPEC section 4.2 says how the two combine:
+the overrides are merged over the blueprint, and win. 0.1 has no resolver, so
+nothing in the package does that merge for you; `scifx verify` checks that the
+blueprint is still the file 08 was written against. 08 has no 3D files.
 
 ## Whose ids these are
 

@@ -1,0 +1,30 @@
+{
+  "scifx": "0.1",
+  "id": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/k2bs8s6t",
+  "name": "Interior door, green",
+  "kind": "example",
+  "def": "scifx://53qeido4ns5m3lgikqngr3hqvklgyaws/defs/door.interior@1.0.0",
+  "description": {
+    "ref": "scifx:/defs/door.interior@1.0.0#description",
+    "at": "defs/door.interior@1.0.0.scifx",
+    "hash": "sha256:41cbf2fdf1bab1c5cc6fe3de86cdba9670e46f8ceaaec64e40a19feae37311b3",
+    "hash_of": "canonical",
+    "kind": "declared",
+    "overrides": {
+      "width_mm": {
+        "value": 700,
+        "kind": "declared",
+        "note": "narrower than the blueprint, made up for this example."
+      },
+      "finish": {
+        "value": "green paint, sRGB #3B6E4A",
+        "kind": "declared",
+        "note": "painted over the blueprint's oak, made up for this example."
+      }
+    }
+  },
+  "seal": {
+    "hash": "sha256:e837b6ee6e0a60597808ac9253daca68fecfc04e7e902b65ac69a041f0711b90",
+    "at": "2026-12-18T18:17:09Z"
+  }
+}
