@@ -104,14 +104,14 @@ record says it once, in `shape`. The fingerprint is how you find out.
 
 Its history is a ledger like the bicycle's: `door/door-history.ndjson`, pointed at
 from `history` by path and fingerprint, ten entries, all relations. It was
-designed in 2024 and made in 2025; 0.1 has no relation for either, so both are
+designed in 2021 and made in 2022; 0.1 has no relation for either, so both are
 `other`, with `says` ("was designed by", "was made by"). A lock was fitted
-(`part_of`), and in 2026 the door was hung in a house (`in`) and owned
-(`owned_by`). In 2027 the lock was replaced: the old lock's `part_of` is ended, not
-deleted, and the new lock `replaces` it. Then the house was sold: the first
+(`part_of`), and in 2023 the door was hung in a house (`in`) and owned
+(`owned_by`). In 2025 the lock was replaced: the old lock's `part_of` is ended, not
+deleted, and the new lock `replaces` it. In 2026 the house was sold: the first
 `owned_by` is ended and a new one set. The architect, the maker, both locks, the
-house and both owners have ids but no records here. The dates run into 2027: the
-door, like everything else here, is made up. `scifx verify` checks the file's
+house and both owners have ids but no records here, and like the door they are
+made up. `scifx verify` checks the file's
 fingerprint, and `scifx.ledger.verify('examples/door/door-history.ndjson')` its links.
 
 **`08-a-green-door.scifx`**: a second door, built from the door's blueprint; it
